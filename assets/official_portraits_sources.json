@@ -1,0 +1,228 @@
+{
+  "source": "PRTS Wiki — 明日方舟官方游戏素材（https://prts.wiki/）",
+  "files": {
+    "amiya_e0.webp": {
+      "from": "amiya_1.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 83940,
+      "sha256": "6a428a4505a401a3fc2e7c526477c3942f63fd7e7ea3a5a42faf9b6915be094a",
+      "prts_file": "文件:立绘 阿米娅 1.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E7%AB%8B%E7%BB%98_%E9%98%BF%E7%B1%B3%E5%A8%85_1.png",
+      "original_url": "https://media.prts.wiki/d/dd/%E7%AB%8B%E7%BB%98_%E9%98%BF%E7%B1%B3%E5%A8%85_1.png",
+      "original_size": [
+        1024,
+        1024
+      ],
+      "original_bytes": 275992
+    },
+    "amiya_e1.webp": {
+      "from": "amiya_1plus.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 144964,
+      "sha256": "df85aa65d1c4767eed86472a9c7bf4cb6a54c50893dddbedc1986b1ccf0e9440",
+      "prts_file": "文件:立绘 阿米娅 1+.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E7%AB%8B%E7%BB%98_%E9%98%BF%E7%B1%B3%E5%A8%85_1%2B.png",
+      "original_url": "https://media.prts.wiki/3/34/%E7%AB%8B%E7%BB%98_%E9%98%BF%E7%B1%B3%E5%A8%85_1%2B.png",
+      "original_size": [
+        1024,
+        1024
+      ],
+      "original_bytes": 411842
+    },
+    "amiya_e2.webp": {
+      "from": "amiya_2.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 288896,
+      "sha256": "b2e35a6eb97d9ca32173da0bb5e2e066dc04220ae0078652c98f5b0eb717273c",
+      "prts_file": "文件:立绘 阿米娅 2.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E7%AB%8B%E7%BB%98_%E9%98%BF%E7%B1%B3%E5%A8%85_2.png",
+      "original_url": "https://media.prts.wiki/3/3f/%E7%AB%8B%E7%BB%98_%E9%98%BF%E7%B1%B3%E5%A8%85_2.png",
+      "original_size": [
+        2048,
+        2048
+      ],
+      "original_bytes": 2668181
+    },
+    "kaltsit_e0.webp": {
+      "from": "kaltsit_1.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 82082,
+      "sha256": "45ab2e8b64b419bb37da9ca9ce4a0a00d5cdb642c0a112c01d8ecbc329d80a15",
+      "prts_file": "文件:立绘 凯尔希 1.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E7%AB%8B%E7%BB%98_%E5%87%AF%E5%B0%94%E5%B8%8C_1.png",
+      "original_url": "https://media.prts.wiki/7/72/%E7%AB%8B%E7%BB%98_%E5%87%AF%E5%B0%94%E5%B8%8C_1.png",
+      "original_size": [
+        2048,
+        2048
+      ],
+      "original_bytes": 1299871
+    },
+    "kaltsit_e2.webp": {
+      "from": "kaltsit_2.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 218274,
+      "sha256": "c017890ba301f27792a0f5765d223fd275f946a7f627e512981af66081c9e4ba",
+      "prts_file": "文件:立绘 凯尔希 2.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E7%AB%8B%E7%BB%98_%E5%87%AF%E5%B0%94%E5%B8%8C_2.png",
+      "original_url": "https://media.prts.wiki/6/65/%E7%AB%8B%E7%BB%98_%E5%87%AF%E5%B0%94%E5%B8%8C_2.png",
+      "original_size": [
+        2560,
+        2560
+      ],
+      "original_bytes": 3169069
+    },
+    "amiya_avatar.png": {
+      "from": "amiya_avatar.png",
+      "size": [
+        180,
+        180
+      ],
+      "bytes": 37271,
+      "sha256": "27faab959d4938ffdda39b6b06bf2a7056349a8de9283c69a0cd43e3edee4736",
+      "prts_file": "文件:头像 阿米娅.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E9%98%BF%E7%B1%B3%E5%A8%85.png",
+      "original_url": "https://media.prts.wiki/3/36/%E5%A4%B4%E5%83%8F_%E9%98%BF%E7%B1%B3%E5%A8%85.png",
+      "original_size": [
+        180,
+        180
+      ],
+      "original_bytes": 37271
+    },
+    "kaltsit_avatar.png": {
+      "from": "kaltsit_avatar.png",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 71958,
+      "sha256": "23af18e570050f2b85510480190655f3a539d138d3228cb35b339913b5736620",
+      "prts_file": "文件:头像 凯尔希.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E5%87%AF%E5%B0%94%E5%B8%8C.png",
+      "original_url": "https://media.prts.wiki/c/c5/%E5%A4%B4%E5%83%8F_%E5%87%AF%E5%B0%94%E5%B8%8C.png",
+      "original_size": [
+        256,
+        256
+      ],
+      "original_bytes": 71958
+    },
+    "boss_skullshatterer.png": {
+      "from": "boss_skull_avatar.png",
+      "size": [
+        158,
+        158
+      ],
+      "bytes": 35343,
+      "sha256": "00435c185c31cfc6805e206993985541d6d581be52e9a664dd4409906a0f364b",
+      "prts_file": "文件:头像 敌人 碎骨.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E7%A2%8E%E9%AA%A8.png",
+      "original_url": "https://media.prts.wiki/5/59/%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E7%A2%8E%E9%AA%A8.png",
+      "original_size": [
+        158,
+        158
+      ],
+      "original_bytes": 35343
+    },
+    "boss_mephisto.png": {
+      "from": "boss_mephisto_avatar.png",
+      "size": [
+        158,
+        158
+      ],
+      "bytes": 29964,
+      "sha256": "77222a76ef787179488ac1a20272ae12ed5d3eaf32deb4ed8419b41b1353de32",
+      "prts_file": "文件:头像 敌人 梅菲斯特.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E6%A2%85%E8%8F%B2%E6%96%AF%E7%89%B9.png",
+      "original_url": "https://media.prts.wiki/2/2e/%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E6%A2%85%E8%8F%B2%E6%96%AF%E7%89%B9.png",
+      "original_size": [
+        158,
+        158
+      ],
+      "original_bytes": 29964
+    },
+    "boss_patriot.png": {
+      "from": "boss_patriot_avatar.png",
+      "size": [
+        158,
+        158
+      ],
+      "bytes": 30107,
+      "sha256": "1650d5f6921e67c57d0273aa7ead191b8204fe26201611c78ee97a07d979a9b6",
+      "prts_file": "文件:头像 敌人 爱国者.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E7%88%B1%E5%9B%BD%E8%80%85.png",
+      "original_url": "https://media.prts.wiki/0/04/%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E7%88%B1%E5%9B%BD%E8%80%85.png",
+      "original_size": [
+        158,
+        158
+      ],
+      "original_bytes": 30107
+    },
+    "boss_frostnova.png": {
+      "from": "boss_frost_avatar.png",
+      "size": [
+        158,
+        158
+      ],
+      "bytes": 31379,
+      "sha256": "03908a65af3694a1e34999c9d58b1cf587d84f473fca1aa7c34fd32a03c96591",
+      "prts_file": "文件:头像 敌人 霜星.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E9%9C%9C%E6%98%9F.png",
+      "original_url": "https://media.prts.wiki/0/07/%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E9%9C%9C%E6%98%9F.png",
+      "original_size": [
+        158,
+        158
+      ],
+      "original_bytes": 31379
+    },
+    "boss_talulah.png": {
+      "from": "talulah_operator_avatar2.png",
+      "size": [
+        180,
+        180
+      ],
+      "bytes": 72045,
+      "sha256": "f418f712e3316c7cbe5763ce45c851ea02a41e1c1ce3af6705345feda1e4a66a",
+      "prts_file": "文件:头像 塔露拉 2.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E5%A1%94%E9%9C%B2%E6%8B%89_2.png",
+      "original_url": "https://media.prts.wiki/1/1f/%E5%A4%B4%E5%83%8F_%E5%A1%94%E9%9C%B2%E6%8B%89_2.png",
+      "original_size": [
+        180,
+        180
+      ],
+      "original_bytes": 72045
+    },
+    "boss_theresis.png": {
+      "from": "boss_theresis_avatar.png",
+      "size": [
+        158,
+        158
+      ],
+      "bytes": 28091,
+      "sha256": "fd38b773f38a2cdc91e8388282fe88e207a5060c033148a5fe41185c6bef45e9",
+      "prts_file": "文件:头像 敌人 特雷西斯.png",
+      "prts_page": "https://prts.wiki/w/%E6%96%87%E4%BB%B6:%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E7%89%B9%E9%9B%B7%E8%A5%BF%E6%96%AF.png",
+      "original_url": "https://media.prts.wiki/0/02/%E5%A4%B4%E5%83%8F_%E6%95%8C%E4%BA%BA_%E7%89%B9%E9%9B%B7%E8%A5%BF%E6%96%AF.png",
+      "original_size": [
+        158,
+        158
+      ],
+      "original_bytes": 28091
+    }
+  },
+  "license_note": "素材版权归上海鹰角网络科技有限公司所有；此处仅用于个人学习复习，请勿传播或商用。",
+  "retrieved_at": "2026-12-21"
+}
