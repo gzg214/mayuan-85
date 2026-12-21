@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PRTS // 马原战术终端 · 85+冲刺</title>
+<style>
+  :root {
+    --bg: #0d0e12;
+    --bg-panel: rgba(20, 22, 28, 0.92);
+    --bg-card: rgba(28, 31, 39, 0.95);
+    --line: #383e4c;
+    --line-bright: #5e667a;
+    --accent: #f5b800;
+    --accent-soft: rgba(245, 184, 0, 0.14);
+    --cyan: #2ec5ff;
+    --cyan-soft: rgba(46, 197, 255, 0.14);
+    --red: #ea4848;
+    --red-soft: rgba(234, 72, 72, 0.15);
+    --green: #33d17a;
+    --green-soft: rgba(51, 209, 122, 0.15);
+    --text: #eef1f6;
+    --muted: #9aa2b4;
+    --mono: "Consolas", "Courier New", monospace;
+    --cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    --cut-sm: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hazard-stripe {
+    height: 4px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--accent),
+      var(--accent) 8px,
+      #14161b 8px,
+      #14161b 16px
+    );
+  }
+
+  .tac-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    clip-path: var(--cut);
+    backdrop-filter: blur(8px);
+    position: relative;
+  }
+  .tac-panel.amber {
+    border-color: var(--accent);
+    box-shadow: 0 0 24px rgba(245, 184, 0, 0.08);
+  }
+
+  .tac-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #232732;
+    color: var(--text);
+    border: 1px solid var(--line-bright);
+    clip-path: var(--cut-sm);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s, transform 0.08s, border-color 0.14s;
+    text-decoration: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .tac-btn:hover:not(:disabled) { background: #2f3544; border-color: var(--text); }
+  .tac-btn:active:not(:disabled) { transform: translateY(1px); }
+  .tac-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .tac-btn.amber { background: var(--accent); color: #0e1013; border-color: #ffe278; }
+  .tac-btn.amber:hover:not(:disabled) { background: #ffca26; }
+  .tac-btn.cyan { background: #0c4a6e; color: #e0f2fe; border-color: var(--cyan); }
+  .tac-btn.red { background: #7f1d1d; color: #fee2e2; border-color: var(--red); }
+  .tac-btn.green { background: #14532d; color: #dcfce7; border-color: var(--green); }
+  .tac-btn.sm { padding: 5px 10px; font-size: 0.78rem; }
+
+  /* Header */
+  header.prts-bar {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: rgba(12, 13, 17, 0.94);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+  }
+  .bar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .prts-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .logo-diamond {
+    width: 30px; height: 30px;
+    background: var(--accent); color: #0d0e12;
+    font-family: var(--mono); font-weight: 900; font-size: 0.7rem;
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(45deg); border: 2px solid #fff3b0; margin: 0 4px;
+  }
+  .logo-diamond span { transform: rotate(-45deg); }
+  .logo-text strong { display: block; font-size: 0.95rem; letter-spacing: 1px; line-height: 1.1; }
+  .logo-text small { font-family: var(--mono); font-size: 0.66rem; color: var(--accent); letter-spacing: 0.7px; }
+
+  .hud-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.78rem; }
+  .metric-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; background: #171920;
+    border-left: 3px solid var(--accent);
+    border-top: 1px solid #2b303c; border-right: 1px solid #2b303c; border-bottom: 1px solid #2b303c;
+  }
+  .metric-chip.cyan { border-left-color: var(--cyan); }
+  .metric-chip.green { border-left-color: var(--green); }
+  .metric-chip.red { border-left-color: var(--red); }
+  .nav-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .screen { display: none; position: relative; z-index: 2; }
+  .screen.active { display: block; }
+
+  /* Portrait slot (image OR sleek Arknights tactical dossier silhouette) */
+  .portrait-slot {
+    width: 100%; height: 100%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #14161c;
+  }
+  .portrait-slot img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+  .sil-card {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    position: relative;
+    background:
+      radial-gradient(circle at 50% 36%, var(--sil-glow, rgba(245,184,0,0.22)) 0%, transparent 62%),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.018) 0 6px, transparent 6px 12px),
+      linear-gradient(180deg, #1a1d26 0%, #101218 100%);
+  }
+  .sil-corner {
+    position: absolute;
+    width: 14px; height: 14px;
+    border-color: var(--sil-accent, var(--accent));
+    border-style: solid;
+    opacity: 0.7;
+  }
+  .sil-corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+  .sil-corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+  .sil-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+  .sil-corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+  .sil-icon { width: 58%; max-width: 170px; opacity: 0.92; margin-bottom: 6px; }
+  .sil-code { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 1.4px; color: var(--sil-accent, var(--accent)); font-weight: 800; }
+  .sil-name { font-size: 1.15rem; font-weight: 900; letter-spacing: 1px; color: #eef1f6; margin-top: 2px; }
+  .sil-tip { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-top: 5px; opacity: 0.8; }
+  /* Compact mode for thumbs/battle */
+  .sil-card.compact .sil-icon { width: 56%; margin-bottom: 2px; }
+  .sil-card.compact .sil-name { font-size: 0.76rem; }
+  .sil-card.compact .sil-code { font-size: 0.56rem; letter-spacing: 0.6px; }
+  .sil-card.compact .sil-tip { display: none; }
+  .sil-card.compact .sil-corner { width: 9px; height: 9px; }
+
+  /* ================== SCREEN 1: COMMAND DECK ================== */
+  .command-deck {
+    min-height: calc(100vh - 64px);
+    background-image:
+      linear-gradient(90deg, rgba(13,14,18,0.82) 0%, rgba(13,14,18,0.40) 45%, rgba(13,14,18,0.88) 100%),
+      url("assets/bg_command.jpg");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: stretch;
+  }
+  .deck-inner {
+    width: 100%; max-width: 1180px; margin: 0 auto;
+    padding: 20px 16px 28px;
+    display: grid; grid-template-columns: 1.08fr 1fr;
+    gap: 20px; align-items: center;
+  }
+  @media (max-width: 860px) { .deck-inner { grid-template-columns: 1fr; } }
+
+  .operator-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .adj-switch {
+    display: flex; gap: 8px; width: 100%; max-width: 410px;
+    justify-content: space-between; align-items: center;
+  }
+  .adj-tabs { display: flex; gap: 6px; }
+  .operator-frame {
+    position: relative;
+    width: 100%; max-width: 410px; aspect-ratio: 3 / 4;
+    background: #14161c;
+    border: 1px solid var(--line-bright);
+    clip-path: var(--cut);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.62);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .operator-frame:hover { border-color: var(--accent); }
+  .operator-frame.e1 { border-color: var(--cyan); box-shadow: 0 0 28px rgba(46,197,255,0.24); }
+  .operator-frame.e2 { border-color: var(--accent); box-shadow: 0 0 36px rgba(245,184,0,0.34); }
+  .op-overlay-top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 3;
+  }
+  .op-badge {
+    background: rgba(12,13,17,0.88);
+    border-left: 3px solid var(--accent);
+    padding: 4px 10px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.6px;
+  }
+  .op-overlay-bot {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 36px 14px 12px; z-index: 3;
+    background: linear-gradient(to top, rgba(10,11,15,0.96) 35%, transparent);
+    pointer-events: none;
+  }
+  .op-name-row { display: flex; justify-content: space-between; align-items: baseline; }
+  .op-name { font-size: 1.38rem; font-weight: 900; letter-spacing: 1px; }
+  .op-class { font-family: var(--mono); font-size: 0.72rem; color: var(--accent); }
+
+  .dialogue-bubble {
+    padding: 9px 12px;
+    background: rgba(16, 19, 26, 0.94);
+    border: 1px solid var(--line-bright);
+    border-left: 3px solid var(--cyan);
+    font-size: 0.84rem; color: #e6ebf4; line-height: 1.5;
+    min-height: 56px; width: 100%; max-width: 410px;
+  }
+  .dialogue-meta { font-family: var(--mono); font-size: 0.68rem; color: var(--cyan); margin-bottom: 2px; display: flex; justify-content: space-between; }
+
+  .command-col { display: flex; flex-direction: column; gap: 12px; }
+  .cmd-status { padding: 14px 16px; }
+  .cmd-status-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .cmd-status-head .code { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); letter-spacing: 1px; }
+  .progress-line { height: 6px; background: #0d0f14; border: 1px solid #303645; overflow: hidden; margin: 4px 0; }
+  .progress-line > div { height: 100%; transition: width 0.35s ease; }
+
+  .op-start-card {
+    padding: 18px 20px;
+    background: linear-gradient(125deg, #f5b800 0%, #e09f00 100%);
+    color: #0e1015; border: 1px solid #ffe57f; clip-path: var(--cut);
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    transition: transform 0.12s, filter 0.12s;
+  }
+  .op-start-card:hover { transform: translateX(4px); filter: brightness(1.06); }
+  .op-start-card h2 { font-size: 1.55rem; font-weight: 900; letter-spacing: 1.2px; }
+  .op-start-card small { font-family: var(--mono); font-size: 0.74rem; font-weight: 700; opacity: 0.85; }
+  .op-start-arrow { font-family: var(--mono); font-size: 2rem; font-weight: 900; }
+
+  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .menu-tile {
+    padding: 14px; background: var(--bg-card); border: 1px solid var(--line);
+    clip-path: var(--cut-sm); cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .menu-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .menu-tile .m-code { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+  .menu-tile .m-title { font-size: 1rem; font-weight: 800; color: var(--text); }
+  .menu-tile .m-sub { font-size: 0.76rem; color: var(--muted); }
+
+  /* ================== SCREEN 2: OPERATION MAP ================== */
+  .map-wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+  .section-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .section-head h2 { font-size: 1.25rem; letter-spacing: 0.6px; }
+  .section-head .sub { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); }
+
+  .op-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .stage-card {
+    background: var(--bg-card); border: 1px solid var(--line); clip-path: var(--cut);
+    overflow: hidden; cursor: pointer; display: flex; flex-direction: column;
+    transition: border-color 0.16s, transform 0.12s;
+  }
+  .stage-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .stage-card.cleared { border-color: var(--green); }
+  .stage-top { display: flex; gap: 12px; padding: 12px; align-items: center; background: linear-gradient(90deg, rgba(255,255,255,0.03), transparent); }
+  .stage-thumb { width: 88px; height: 88px; flex-shrink: 0; background: #12141a; border: 1px solid var(--line-bright); overflow: hidden; }
+  .stage-code { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); font-weight: 800; letter-spacing: 0.8px; }
+  .stage-title { font-size: 1.08rem; font-weight: 800; margin: 1px 0; }
+  .stage-stars { font-size: 0.92rem; letter-spacing: 3px; }
+  .stage-body { padding: 0 12px 12px; font-size: 0.82rem; color: var(--muted); flex: 1; }
+  .stage-foot {
+    padding: 8px 12px; background: rgba(0,0,0,0.28); border-top: 1px solid #2b303c;
+    display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-family: var(--mono);
+  }
+  .tag { display: inline-block; padding: 2px 7px; font-size: 0.7rem; font-weight: 700; font-family: var(--mono); border: 1px solid; }
+  .tag-core { color: #ff8e8e; border-color: var(--red); background: var(--red-soft); }
+  .tag-supp { color: #7ee3ff; border-color: var(--cyan); background: var(--cyan-soft); }
+  .tag-boss { color: #ffe078; border-color: var(--accent); background: var(--accent-soft); }
+
+  /* ================== SCREEN 3: BATTLE ================== */
+  .battle-bg {
+    min-height: calc(100vh - 64px);
+    background-image:
+      linear-gradient(135deg, rgba(28,12,18,0.74) 0%, rgba(10,16,28,0.62) 52%, rgba(8,10,15,0.94) 100%),
+      url("assets/bg_command.jpg");
+    background-size: cover; background-position: center;
+    padding: 14px 16px 40px;
+  }
+  .battle-inner { max-width: 1120px; margin: 0 auto; }
+  .battle-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+
+  .combat-stage {
+    position: relative; padding: 14px 18px; margin-bottom: 10px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(16,18,24,0.80), rgba(14,15,20,0.90));
+    border: 1px solid var(--line-bright); clip-path: var(--cut);
+  }
+  @media (max-width: 700px) { .combat-stage { grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; } .vs-center { display: none; } }
+  .fighter { display: flex; align-items: center; gap: 12px; }
+  .fighter.enemy { flex-direction: row-reverse; text-align: right; }
+  .portrait-box {
+    width: 122px; height: 122px; flex-shrink: 0;
+    border: 2px solid var(--line-bright); background: #12141a; overflow: hidden;
+    position: relative; clip-path: var(--cut-sm);
+  }
+  @media (max-width: 640px) { .portrait-box { width: 82px; height: 82px; } }
+  .portrait-box.hero { border-color: var(--cyan); }
+  .portrait-box.enemy { border-color: var(--red); }
+  .portrait-box.hero-atk { animation: lungeR 0.34s ease; }
+  .portrait-box.enemy-atk { animation: lungeL 0.34s ease; }
+  .portrait-box.hit { animation: hitFlash 0.35s ease; }
+  @keyframes lungeR { 0%{transform:translateX(0)} 40%{transform:translateX(30px) scale(1.05); filter:brightness(1.3)} 100%{transform:translateX(0)} }
+  @keyframes lungeL { 0%{transform:translateX(0)} 40%{transform:translateX(-30px) scale(1.05); filter:brightness(1.3)} 100%{transform:translateX(0)} }
+  @keyframes hitFlash { 0%,100%{filter:none;transform:translateX(0)} 25%{filter:brightness(2.8) contrast(1.4);transform:translateX(-8px)} 55%{filter:brightness(2) sepia(0.6) hue-rotate(-30deg);transform:translateX(6px)} }
+  .shake { animation: shakeStage 0.3s ease; }
+  @keyframes shakeStage { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,2px)} 55%{transform:translate(5px,-2px)} 80%{transform:translate(-3px,1px)} }
+
+  .fighter-meta { flex: 1; min-width: 0; }
+  .f-code { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.5px; }
+  .f-name { font-size: 1rem; font-weight: 800; }
+  .f-bar { height: 10px; background: #0d0f14; border: 1px solid #3c4252; margin: 5px 0 3px; overflow: hidden; }
+  .f-bar > div { height: 100%; transition: width 0.3s ease; }
+  .vs-center { text-align: center; font-family: var(--mono); }
+  .vs-mark { font-size: 1.25rem; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+  .vs-combo { font-size: 0.74rem; color: var(--cyan); font-weight: 700; margin-top: 2px; }
+
+  .float-callout {
+    position: absolute; font-family: var(--mono); font-weight: 900; font-size: 1.28rem;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9), 1px 1px 0 #000; pointer-events: none; z-index: 30;
+    animation: floatUp 0.95s ease-out forwards; white-space: nowrap;
+  }
+  @keyframes floatUp { 0%{opacity:1;transform:translateY(0) scale(0.85)} 25%{opacity:1;transform:translateY(-16px) scale(1.2)} 100%{opacity:0;transform:translateY(-56px) scale(0.95)} }
+
+  .comms-strip {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 12px; margin-bottom: 10px;
+    background: rgba(14,16,22,0.90); border: 1px solid var(--line); border-left: 3px solid var(--cyan);
+    font-size: 0.83rem;
+  }
+  .comms-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .q-terminal { padding: 16px 18px; }
+  .q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .q-prompt { font-size: 1.03rem; font-weight: 700; margin-bottom: 12px; line-height: 1.65; }
+  .hint-banner { padding: 8px 12px; margin-bottom: 12px; background: var(--accent-soft); border-left: 3px solid var(--accent); color: #ffe899; font-size: 0.86rem; }
+  .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 9px; }
+  .opt-btn {
+    padding: 11px 13px; text-align: left; background: #20242e; border: 1px solid var(--line-bright);
+    clip-path: var(--cut-sm); color: var(--text); font-family: inherit; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; line-height: 1.45; transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #282d3a; }
+  .opt-btn.correct { background: rgba(51,209,122,0.2); border-color: var(--green); color: #d8fbe6; }
+  .opt-btn.wrong { background: rgba(234,72,72,0.2); border-color: var(--red); color: #ffe0e0; }
+  .opt-btn.dim { opacity: 0.26; pointer-events: none; }
+  .opt-btn.hinted { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  .cloze-box { background: #12141b; border: 1px solid var(--line); padding: 12px 14px; font-size: 0.98rem; line-height: 2; margin-bottom: 11px; }
+  .slot { display: inline-block; min-width: 82px; padding: 0 10px; margin: 0 3px; text-align: center; border-bottom: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 800; cursor: pointer; }
+  .slot.filled { background: var(--cyan-soft); border-bottom-color: var(--cyan); color: #9de4ff; }
+  .slot.ok { background: var(--green-soft); border-bottom-color: var(--green); color: #b9f7d2; }
+  .slot.err { background: var(--red-soft); border-bottom-color: var(--red); color: #ffc5c5; }
+
+  .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip-word { padding: 6px 12px; background: #232732; border: 1px solid var(--line-bright); color: var(--text); font-family: inherit; font-size: 0.87rem; font-weight: 700; cursor: pointer; clip-path: var(--cut-sm); }
+  .chip-word:hover:not(:disabled) { border-color: var(--accent); }
+  .chip-word:disabled { opacity: 0.28; cursor: default; }
+  .chip-word.hinted { border-color: var(--accent); color: var(--accent); }
+  .calc-input { width: 150px; padding: 8px 12px; background: #101218; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 1.15rem; font-weight: 800; outline: none; }
+
+  .fb-box { margin-top: 12px; padding: 11px 14px; border-left: 4px solid; font-size: 0.89rem; line-height: 1.55; }
+  .fb-box.ok { background: var(--green-soft); border-color: var(--green); }
+  .fb-box.err { background: var(--red-soft); border-color: var(--red); }
+  .fb-sub { color: #ffe7a0; margin-top: 4px; font-size: 0.84rem; }
+
+  /* Modals */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(5,6,10,0.84); z-index: 200; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(4px); }
+  .modal-bg.open { display: flex; }
+  .modal-card { width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto; padding: 18px 20px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .modal-head h3 { font-size: 1.1rem; color: var(--accent); letter-spacing: 0.6px; }
+  .brief-row { background: #1a1d25; border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 9px 12px; margin-bottom: 8px; font-size: 0.86rem; }
+  .brief-row strong { color: var(--accent); }
+  .brief-plain { color: #9ee3ff; margin-top: 3px; font-size: 0.82rem; }
+
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
+  .shop-item { background: #191c24; border: 1px solid var(--line-bright); clip-path: var(--cut-sm); padding: 14px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+  .medal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .medal { background: #181b23; border: 1px solid #303542; padding: 11px 8px; text-align: center; font-size: 0.78rem; opacity: 0.48; }
+  .medal.on { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+  .promo-panel { background: #171a22; border: 1px solid var(--line-bright); padding: 12px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+
+  /* Portrait Manager Grid */
+  .slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; }
+  .slot-card {
+    background: #171a22; border: 1px solid var(--line-bright); padding: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .slot-preview { width: 100%; aspect-ratio: 1 / 1; background: #0f1116; border: 1px solid #353b4a; overflow: hidden; }
+  .slot-fn { font-family: var(--mono); font-size: 0.66rem; color: var(--muted); word-break: break-all; }
+  .slot-btns { display: flex; gap: 5px; margin-top: auto; }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: #14161d; border: 1px solid var(--accent); border-left: 4px solid var(--accent);
+    color: var(--accent); padding: 9px 18px; font-family: var(--mono); font-weight: 700; font-size: 0.85rem;
+    z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.25s; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="prts-bar">
+  <div class="hazard-stripe"></div>
+  <div class="bar-inner">
+    <div class="prts-logo" onclick="goScreen('screenDeck')">
+      <div class="logo-diamond"><span>PRTS</span></div>
+      <div class="logo-text">
+        <strong>罗德岛 // 马原战术终端</strong>
+        <small id="examCountdownTop">EXAM-OPS // D-6 // 2026.12.27</small>
+      </div>
+    </div>
+
+    <div class="hud-metrics">
+      <span class="metric-chip cyan">LV.<strong id="hudLv">1</strong> <span id="hudEliteTag" style="color:var(--accent);">E0</span></span>
+      <span class="metric-chip green">理智 <strong id="hudHp">100</strong>/<span id="hudMaxHp">100</span></span>
+      <span class="metric-chip">龙门币 <strong id="hudLmd">800</strong></span>
+      <span class="metric-chip red">连击 <strong id="hudCombo">0</strong></span>
+    </div>
+
+    <div class="nav-group">
+      <button class="tac-btn sm amber" onclick="openPortraitManager()">🖼️ 原版立绘</button>
+      <button class="tac-btn sm" id="btnSound">SFX: ON</button>
+      <a class="tac-btn sm" href="mayuan_rpg.html">像素RPG版</a>
+      <a class="tac-btn sm" href="mayuan_6day_review.html">背诵卡手册</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ SCREEN 1: COMMAND DECK ============ -->
+<section id="screenDeck" class="screen active">
+  <div class="command-deck">
+    <div class="deck-inner">
+      <div class="operator-stage">
+        <div class="adj-switch">
+          <div class="adj-tabs">
+            <button class="tac-btn sm" id="btnAdjAmiya" onclick="switchAdjutant('amiya')">副官：阿米娅</button>
+            <button class="tac-btn sm" id="btnAdjKaltsit" onclick="switchAdjutant('kaltsit')">副官：凯尔希</button>
+          </div>
+          <button class="tac-btn sm cyan" onclick="openPortraitManager()">查看/替换立绘</button>
+        </div>
+
+        <div class="operator-frame" id="opFrame" onclick="patAdjutant()" title="点击与副官交互（提升信赖值）">
+          <div class="portrait-slot" id="deckOpSlot"></div>
+          <div class="op-overlay-top">
+            <div class="op-badge" id="opPromoBadge">ELITE 0 // 助理干员</div>
+            <div class="op-badge" style="border-left-color:var(--cyan);">TRUST <span id="opTrustTop">10</span>%</div>
+          </div>
+          <div class="op-overlay-bot">
+            <div class="op-name-row">
+              <span class="op-name" id="deckOpName">阿米娅</span>
+              <span class="op-class" id="deckOpClass">CASTER // 罗德岛公开领袖</span>
+            </div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">点击立绘互动提升信赖 · 精英化后立绘自动升级 · 右上角可替换</div>
+          </div>
+        </div>
+
+        <div class="dialogue-bubble">
+          <div class="dialogue-meta">
+            <span id="deckVoiceMeta">PRTS VOICE LOG // 阿米娅</span>
+            <span id="trustLabel">信赖 10%</span>
+          </div>
+          <div id="deckDialogueText"></div>
+        </div>
+      </div>
+
+      <div class="command-col">
+        <div class="tac-panel cmd-status">
+          <div class="cmd-status-head">
+            <strong>博士档案 · 期末冲刺终端</strong>
+            <span class="code">SYNC <span id="totalStarsTxt">0</span>/18 ★</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--muted); font-family:var(--mono);">
+            <span>经验值 EXP</span>
+            <span id="xpLabel">0 / 80</span>
+          </div>
+          <div class="progress-line"><div id="xpFill" style="width:0%; background:var(--cyan);"></div></div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; font-size:0.78rem; font-family:var(--mono);">
+            <span>💡 解析信标: <strong id="invHintDeck" style="color:var(--accent);">2</strong></span>
+            <span>🧪 理智合剂: <strong id="invPotDeck" style="color:var(--green);">2</strong></span>
+            <span>🛡️ 折跃护盾: <strong id="invShiDeck" style="color:var(--cyan);">1</strong></span>
+          </div>
+        </div>
+
+        <div class="op-start-card" onclick="goScreen('screenOps')">
+          <div>
+            <small>TERMINAL // MY-1 ~ MY-6</small>
+            <h2>作战行动</h2>
+            <small style="opacity:0.78;">碎骨 / 梅菲斯特 / 爱国者 / 霜星 / 塔露拉 / 特雷西斯</small>
+          </div>
+          <div class="op-start-arrow">▸</div>
+        </div>
+
+        <div class="menu-grid">
+          <div class="menu-tile" onclick="openShop()">
+            <span class="m-code">STORE // LMD</span>
+            <span class="m-title">🛒 采购中心</span>
+            <span class="m-sub">龙门币购入信标/合剂/护盾</span>
+          </div>
+          <div class="menu-tile" onclick="openWrongBook()">
+            <span class="m-code">ARCHIVE // ALERT</span>
+            <span class="m-title">💀 演习复盘库 (<span id="wrongCount">0</span>)</span>
+            <span class="m-sub">失误题自动归档 · 双倍赏金复仇</span>
+          </div>
+          <div class="menu-tile" onclick="openOperatorModal()">
+            <span class="m-code">OPERATOR // PROMOTE</span>
+            <span class="m-title">🎖️ 晋升与蚀刻章</span>
+            <span class="m-sub">精英零→精二 · 查看 8 枚勋章</span>
+          </div>
+          <div class="menu-tile" onclick="openPortraitManager()">
+            <span class="m-code">ASSETS // OFFICIAL</span>
+            <span class="m-title">🖼️ 原版立绘</span>
+            <span class="m-sub">官方原版已内置 · 支持本地替换</span>
+          </div>
+        </div>
+
+        <div class="tac-panel" style="padding:10px 14px; font-size:0.78rem; color:var(--muted);">
+          <strong style="color:var(--accent); font-family:var(--mono);">[NOTICE]</strong>
+          已内置明日方舟<b>官方原版</b>立绘：阿米娅（E0 / E1 / E2 随精英化自动切换）、凯尔希（E0 → E2）与 6 位 Boss 的官方头像，全部从 <code>assets/</code> 离线读取。已移除所有 AI 生成的人物 / Boss 图；点击 <strong>「🖼️ 原版立绘」</strong> 可查看立绘来源或自行上传替换（仅保存在本机浏览器）。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2: OPERATION MAP ============ -->
+<section id="screenOps" class="screen">
+  <div class="map-wrap">
+    <div class="section-head">
+      <div>
+        <div class="sub">OPERATION SELECT // MARXISM 2023</div>
+        <h2>作战序列 · MY-1 ~ MY-6</h2>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="tac-btn sm" onclick="goScreen('screenDeck')">← 返回中枢</button>
+        <button class="tac-btn sm cyan" onclick="openPortraitManager()">🖼️ 原版立绘</button>
+        <button class="tac-btn sm amber" onclick="openShop()">🛒 采购补给</button>
+      </div>
+    </div>
+    <div class="op-grid" id="opGrid"></div>
+  </div>
+</section>
+
+<!-- ============ SCREEN 3: BATTLE ============ -->
+<section id="screenBattle" class="screen">
+  <div class="battle-bg">
+    <div class="battle-inner">
+      <div class="battle-topbar">
+        <button class="tac-btn sm" onclick="retreatBattle()">← 终止行动</button>
+        <div style="font-family:var(--mono); font-weight:800; color:var(--accent);" id="bStageLabel">MY-1</div>
+        <div style="font-family:var(--mono); font-size:0.8rem; color:var(--muted);" id="bWaveLabel">WAVE 1/7</div>
+      </div>
+
+      <div class="combat-stage" id="combatStage">
+        <div class="fighter">
+          <div class="portrait-box hero" id="heroPortraitBox">
+            <div class="portrait-slot" id="battleHeroSlot"></div>
+          </div>
+          <div class="fighter-meta">
+            <div class="f-code">OPERATOR // <span id="bHeroElite">E0</span></div>
+            <div class="f-name"><span id="bHeroName">阿米娅</span> · Lv.<span id="bHeroLv">1</span></div>
+            <div class="f-bar"><div id="bHeroHpBar" style="width:100%; background:var(--green);"></div></div>
+            <div class="f-code" id="bHeroHpTxt">理智 100 / 100</div>
+          </div>
+        </div>
+
+        <div class="vs-center">
+          <div class="vs-mark">VS</div>
+          <div class="vs-combo" id="bComboTxt">COMBO ×0</div>
+        </div>
+
+        <div class="fighter enemy">
+          <div class="portrait-box enemy" id="enemyPortraitBox">
+            <div class="portrait-slot" id="battleEnemySlot"></div>
+          </div>
+          <div class="fighter-meta">
+            <div class="f-code" id="bEnemyTier">HOSTILE // 普通敌军</div>
+            <div class="f-name" id="bEnemyName">目标</div>
+            <div class="f-bar"><div id="bEnemyHpBar" style="width:100%; background:var(--red);"></div></div>
+            <div class="f-code" id="bEnemyHpTxt">HP 40 / 40</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="comms-strip">
+        <div><strong style="color:var(--cyan); font-family:var(--mono);" id="bCommSender">[阿米娅]</strong> <span id="battleCommText">已锁定目标。</span></div>
+        <div class="comms-actions">
+          <button class="tac-btn sm amber" id="useHintBtn">💡 解析信标(<span id="bInvHint">0</span>)</button>
+          <button class="tac-btn sm green" id="usePotBtn">🧪 理智合剂(<span id="bInvPot">0</span>)</button>
+          <button class="tac-btn sm cyan" id="useShiBtn">🛡️ 折跃护盾(<span id="bInvShi">0</span>)</button>
+          <span id="shieldOnBadge" style="display:none; font-family:var(--mono); font-size:0.74rem; color:var(--cyan); font-weight:800;">[SHIELD ACTIVE]</span>
+        </div>
+      </div>
+
+      <div class="tac-panel q-terminal" id="qTerminal"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-bg" id="briefModal">
+  <div class="tac-panel amber modal-card">
+    <div class="modal-head">
+      <h3 id="briefTitle">PRTS 战术简报</h3>
+      <button class="tac-btn sm" onclick="closeModal('briefModal')">✕</button>
+    </div>
+    <div id="briefBody"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+      <button class="tac-btn" onclick="closeModal('briefModal')">稍后再说</button>
+      <button class="tac-btn amber" id="btnDeploy">▸ 开始行动 DEPLOY</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="portraitModal">
+  <div class="tac-panel amber modal-card">
+    <div class="modal-head">
+      <h3>🖼️ 原版角色立绘 · 官方原版已内置（支持本地替换）</h3>
+      <button class="tac-btn sm" onclick="closeModal('portraitModal')">✕</button>
+    </div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+      说明：页面已内置从 PRTS Wiki 取得的明日方舟<b>官方原版立绘</b>（离线读取 <code>assets/</code>）。看板位：阿米娅使用 E0 / E1 / E2 三套官方立绘，凯尔希使用 E0 → E2 官方立绘，随精英化自动切换；战斗位与 Boss 位使用官方头像。点击任意角色的「<strong>上传立绘</strong>」可用你自己的图片替换（支持 PNG/JPG/WebP，仅缓存在当前浏览器 IndexedDB）；点「清除」会恢复内置的官方原图。
+    </p>
+    <div class="slot-grid" id="portraitSlotGrid"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+      <button class="tac-btn red sm" onclick="clearAllPortraits()">清空全部已上传立绘</button>
+      <button class="tac-btn amber sm" onclick="closeModal('portraitModal')">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="shopModal">
+  <div class="tac-panel amber modal-card">
+    <div class="modal-head">
+      <h3>🛒 采购中心（龙门币：<span id="shopLmd">0</span>）</h3>
+      <button class="tac-btn sm" onclick="closeModal('shopModal')">✕</button>
+    </div>
+    <div class="shop-grid">
+      <div class="shop-item">
+        <div style="font-size:1.8rem;">💡</div>
+        <strong>战术解析信标</strong>
+        <div style="font-size:0.78rem; color:var(--muted);">选择排除2错项；填空/Boss高亮提示；计算给公式</div>
+        <div style="font-family:var(--mono); font-size:0.76rem;">库存：<span id="sInvHint">0</span></div>
+        <button class="tac-btn sm amber" onclick="buyItem('hint', 200)">200 龙门币</button>
+      </div>
+      <div class="shop-item">
+        <div style="font-size:1.8rem;">🧪</div>
+        <strong>理智合剂</strong>
+        <div style="font-size:0.78rem; color:var(--muted);">作战中恢复 40 点理智，稳住高危领袖终局战</div>
+        <div style="font-family:var(--mono); font-size:0.76rem;">库存：<span id="sInvPot">0</span></div>
+        <button class="tac-btn sm green" onclick="buyItem('potion', 180)">180 龙门币</button>
+      </div>
+      <div class="shop-item">
+        <div style="font-size:1.8rem;">🛡️</div>
+        <strong>折跃护盾</strong>
+        <div style="font-size:0.78rem; color:var(--muted);">抵消下一次失误的理智损失并保留连击</div>
+        <div style="font-family:var(--mono); font-size:0.76rem;">库存：<span id="sInvShi">0</span></div>
+        <button class="tac-btn sm cyan" onclick="buyItem('shield', 260)">260 龙门币</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="wrongModal">
+  <div class="tac-panel modal-card" style="border-color:var(--red);">
+    <div class="modal-head">
+      <h3 style="color:#ff8a8a;">💀 演习复盘库（错题记录）</h3>
+      <button class="tac-btn sm" onclick="closeModal('wrongModal')">✕</button>
+    </div>
+    <div id="wrongBody"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+      <button class="tac-btn red" id="btnRevenge">🔥 启动复仇演习（双倍龙门币）</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="operatorModal">
+  <div class="tac-panel amber modal-card">
+    <div class="modal-head">
+      <h3>🎖️ 干员晋升档案 & 蚀刻章陈列室</h3>
+      <button class="tac-btn sm" onclick="closeModal('operatorModal')">✕</button>
+    </div>
+    <div class="promo-panel" id="promoPanel"></div>
+    <div style="font-family:var(--mono); font-size:0.76rem; color:var(--accent); margin-bottom:8px;">MEDAL COLLECTION // 8 枚蚀刻章</div>
+    <div class="medal-grid" id="medalGrid"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="resultModal">
+  <div class="tac-panel amber modal-card" style="text-align:center;">
+    <div id="resultBody"></div>
+  </div>
+</div>
+
+<input type="file" id="hiddenFileInput" accept="image/*" style="display:none" />
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== PRTS SYNTH SFX =====================
+let actx = null;
+function beep(freq, dur, type="triangle", vol=0.05, endFreq=null) {
+  if (!save.sound) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type;
+    const t = actx.currentTime;
+    o.frequency.setValueAtTime(freq, t);
+    if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur);
+  } catch(e){}
+}
+const SFX = {
+  ui: () => beep(880, 0.04, "sine", 0.04, 1080),
+  confirm: () => { beep(660, 0.06, "triangle", 0.05); setTimeout(()=>beep(990, 0.09, "triangle", 0.05), 55); },
+  hit: () => { beep(240, 0.09, "sawtooth", 0.06, 95); setTimeout(()=>beep(520, 0.08, "sine", 0.04, 820), 35); },
+  crit: () => { [587, 880, 1175].forEach((f,i)=>setTimeout(()=>beep(f, 0.11, "triangle", 0.06), i*45)); },
+  err: () => beep(190, 0.16, "sawtooth", 0.06, 110),
+  shield: () => beep(740, 0.1, "sine", 0.05, 1180),
+  heal: () => [440, 554, 659, 880].forEach((f,i)=>setTimeout(()=>beep(f, 0.09, "sine", 0.05), i*55)),
+  promo: () => [523, 659, 784, 1046, 1318].forEach((f,i)=>setTimeout(()=>beep(f, i===4?0.35:0.1, "triangle", 0.06), i*80)),
+  win: () => [440, 554, 659, 880].forEach((f,i)=>setTimeout(()=>beep(f, i===3?0.28:0.1, "triangle", 0.06), i*90)),
+  lose: () => [330, 277, 220, 165].forEach((f,i)=>setTimeout(()=>beep(f, 0.15, "sawtooth", 0.05), i*100))
+};
+
+// ===================== CHARACTER ROSTER (ORIGINAL ARKNIGHTS) =====================
+const PORTRAIT_META = {
+  amiya: {
+    name: "阿米娅", en: "AMIYA", fileBase: "amiya",
+    eliteFiles: ["amiya_e0.webp", "amiya_e1.webp", "amiya_e2.webp"], avatarFile: "amiya_avatar.png",
+    cls: "CASTER // 罗德岛公开领袖", accent: "#2ec5ff", glow: "rgba(46,197,255,0.22)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#2ec5ff" stroke-width="2.2"><path d="M40 50 L32 10 L48 42 Z" fill="#2ec5ff" fill-opacity="0.18"/><path d="M80 50 L88 10 L72 42 Z" fill="#2ec5ff" fill-opacity="0.18"/><polygon points="60,34 86,60 60,96 34,60" fill="#2ec5ff" fill-opacity="0.14"/><circle cx="60" cy="62" r="14" stroke="#f5b800"/><polygon points="60,52 70,62 60,72 50,62" fill="#f5b800" fill-opacity="0.5"/></svg>`
+  },
+  kaltsit: {
+    name: "凯尔希", en: "KAL'TSIT", fileBase: "kaltsit",
+    eliteFiles: ["kaltsit_e0.webp", "kaltsit_e0.webp", "kaltsit_e2.webp"], avatarFile: "kaltsit_avatar.png",
+    cls: "MEDIC // 罗德岛医疗主管", accent: "#33d17a", glow: "rgba(51,209,122,0.20)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#33d17a" stroke-width="2.2"><path d="M36 48 L26 24 L50 38 Z" fill="#33d17a" fill-opacity="0.18"/><path d="M84 48 L94 24 L70 38 Z" fill="#33d17a" fill-opacity="0.18"/><polygon points="60,28 84,52 74,94 46,94 36,52" fill="#33d17a" fill-opacity="0.12"/><path d="M50 62 H70 M60 52 V72" stroke="#eef1f6" stroke-width="4"/></svg>`
+  },
+  boss_skullshatterer: {
+    name: "碎骨", en: "SKULLSHATTERER", fileBase: "boss_skullshatterer",
+    cls: "REUNION // 整合运动干部", accent: "#f97316", glow: "rgba(249,115,22,0.22)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#f97316" stroke-width="2.4"><polygon points="60,18 96,46 84,96 36,96 24,46" fill="#f97316" fill-opacity="0.12"/><path d="M38 56 H82 M46 42 L74 74 M74 42 L46 74" stroke="#f5b800" stroke-width="2"/></svg>`
+  },
+  boss_mephisto: {
+    name: "梅菲斯特", en: "MEPHISTO", fileBase: "boss_mephisto",
+    cls: "REUNION // 牧群操控者", accent: "#c084fc", glow: "rgba(192,132,252,0.22)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#c084fc" stroke-width="2.2"><circle cx="60" cy="58" r="34" stroke-dasharray="10 5"/><path d="M60 20 V96 M36 44 L84 72 M84 44 L36 72" stroke-opacity="0.7"/><circle cx="60" cy="58" r="10" fill="#c084fc" fill-opacity="0.3"/></svg>`
+  },
+  boss_patriot: {
+    name: "爱国者", en: "PATRIOT", fileBase: "boss_patriot",
+    cls: "REUNION // 游击队盾卫", accent: "#ef4444", glow: "rgba(239,68,68,0.24)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#ef4444" stroke-width="2.6"><path d="M60 14 L92 28 V64 C92 86 60 104 60 104 C60 104 28 86 28 64 V28 Z" fill="#ef4444" fill-opacity="0.14"/><path d="M44 26 L30 12 M76 26 L90 12" stroke="#f5b800" stroke-width="3"/><line x1="60" y1="30" x2="60" y2="88" stroke="#f5b800" stroke-width="2"/></svg>`
+  },
+  boss_frostnova: {
+    name: "霜星", en: "FROSTNOVA", fileBase: "boss_frostnova",
+    cls: "REUNION // 雪怪小队队长", accent: "#38bdf8", glow: "rgba(56,189,248,0.26)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#38bdf8" stroke-width="2.2"><line x1="60" y1="14" x2="60" y2="106"/><line x1="20" y1="37" x2="100" y2="83"/><line x1="100" y1="37" x2="20" y2="83"/><polygon points="60,32 84,60 60,88 36,60" fill="#38bdf8" fill-opacity="0.18"/></svg>`
+  },
+  boss_talulah: {
+    name: "塔露拉", en: "TALULAH", fileBase: "boss_talulah",
+    cls: "REUNION // 不死之黑蛇", accent: "#fb7185", glow: "rgba(251,113,133,0.24)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#fb7185" stroke-width="2.2"><path d="M60 12 L74 44 L106 54 L76 70 L84 102 L60 82 L36 102 L44 70 L14 54 L46 44 Z" fill="#fb7185" fill-opacity="0.14"/><circle cx="60" cy="58" r="11" stroke="#f5b800" fill="#f5b800" fill-opacity="0.3"/></svg>`
+  },
+  boss_theresis: {
+    name: "特雷西斯", en: "THERESIS", fileBase: "boss_theresis",
+    cls: "KAZDEL // 军事委员会摄政王", accent: "#f5b800", glow: "rgba(245,184,0,0.26)",
+    svg: `<svg viewBox="0 0 120 120" fill="none" stroke="#f5b800" stroke-width="2.4"><polygon points="60,12 88,36 74,102 46,102 32,36" fill="#ea4848" fill-opacity="0.16"/><path d="M18 46 L102 46 M60 12 V108" stroke="#f5b800" stroke-width="1.8"/><polygon points="60,36 74,58 60,80 46,58" fill="#f5b800" fill-opacity="0.35"/></svg>`
+  }
+};
+
+const ADJUTANTS = {
+  amiya: {
+    pat: [
+      "博士，马原期末就快到了！每天抽出 1–1.5 小时，按 MY 行动顺序推进，我们一定能拿到 85+ 的。",
+      "博士，休息的时候也别忘了看看「具体问题具体分析」——先抓核心 5 页重点，再补 12 页要点，一步步来。",
+      "计算题的分母是可变资本 v，不是 c+v……嗯！我已经帮你标红啦，一定不会错的！",
+      "罗德岛的大家都在支持你呢。再坚持一下，把这一关拿下吧！"
+    ],
+    patE2: [
+      "博士，谢谢你一路以来的信任。无论是期末考场还是未来，阿米娅都会站在你身边的。",
+      "精英二晋升完成……现在的我们，一定能正面突破特雷西斯的防线！"
+    ],
+    winHit: ["精准命中采分点！博士，干得好！", "防线突破了！继续保持节奏，博士！", "太棒了，这个知识点已经被你牢牢记住了！"],
+    crit: ["CRITICAL！这一击太漂亮了，博士！", "关键词完全锁定，对方防线瞬间崩解！"],
+    hurt: ["博士，没关系！理智稍有波动，我把这道题记进复盘库了。", "不要慌，看一眼标准解析，下次一定能反击回去！"],
+    shield: ["折跃护盾成功展开——博士，没有受伤！"]
+  },
+  kaltsit: {
+    pat: [
+      "考试临近，每日可支配时间仅九十分钟。与其浪费精力焦虑，不如立刻完成 MY-1 至 MY-3。",
+      "矛盾的共性寓于个性之中。这句话如果你背反了，我不保证 Mon3tr 不会替我提醒你。",
+      "不变资本转移价值，可变资本创造剩余价值。如果你连这点都混淆，说明你需要重新阅读简报。",
+      "博士，效率尚可。但离真正的稳妥还有距离，去把复盘库清空。"
+    ],
+    patE2: [
+      "……你确实兑现了你的承诺，博士。以目前的掌握度来看，85 分以上是合理预期。",
+      "放心去考场吧。剩下的逻辑推演，你已经刻进记忆里了。"
+    ],
+    winHit: ["推导准确。继续下一波次。", "无冗余误差，符合预期。", "关键词完整。保持这个标准。"],
+    crit: ["CRITICAL。精准击穿对方核心论点。", "出色的逻辑闭环。Mon3tr 确认击破。"],
+    hurt: ["失误已记录。看清原句，不要犯第二次同样的低级错误。", "理智受损。必要时使用合剂，或先复习战术简报。"],
+    shield: ["护盾已吸收本次失误冲击。下不为例，博士。"]
+  }
+};
+
+// ===================== EXAM COUNTDOWN · 2026-12-27 (Asia/Hong_Kong) =====================
+const EXAM_DATE_LABEL = "2026 年 12 月 27 日（周日）";
+function examDaysLeft(now = new Date()) {
+  // Calendar-day difference in Asia/Hong_Kong, independent of the machine's local time zone.
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(now);
+  const part = t => Number(parts.find(p => p.type === t).value);
+  const todayUTC = Date.UTC(part("year"), part("month") - 1, part("day"));
+  const examUTC = Date.UTC(2026, 11, 27); // 2026-12-27 00:00 HKT
+  return Math.round((examUTC - todayUTC) / 86400000);
+}
+function refreshExamCountdown(now = new Date()) {
+  const d = examDaysLeft(now);
+  const top = document.getElementById("examCountdownTop");
+  if (top) {
+    top.textContent = d > 0
+      ? `EXAM-OPS // D-${d} // 2026.12.27`
+      : (d === 0 ? "EXAM-OPS // 考试日 // 2026.12.27" : "EXAM-OPS // 85+ PROTOCOL");
+    top.title = `马原期末考试：${EXAM_DATE_LABEL}`;
+  }
+  if (d > 1) {
+    ADJUTANTS.amiya.pat[0] = `博士，距离马原期末只剩 ${d} 天了！每天抽出 1–1.5 小时，按 MY 行动顺序推进，我们一定能拿到 85+ 的。`;
+    ADJUTANTS.kaltsit.pat[0] = `距离考试还有 ${d} 天，每日可支配时间仅九十分钟。与其浪费精力焦虑，不如立刻完成 MY-1 至 MY-3。`;
+  } else if (d === 1) {
+    ADJUTANTS.amiya.pat[0] = "博士，明天就是马原期末了！今天把复盘库清空，再默写一遍核心大题，我们一定能拿下 85+！";
+    ADJUTANTS.kaltsit.pat[0] = "考试就在明天。今天别再开新题，把错题本和核心采分点过两遍，然后按时休息。";
+  } else if (d === 0) {
+    ADJUTANTS.amiya.pat[0] = "博士，今天就是马原期末！深呼吸，带好证件，把会背的采分点稳稳写出来——阿米娅一直在你身边！";
+    ADJUTANTS.kaltsit.pat[0] = "考试就在今天。按你已掌握的内容作答，先易后难，别在单一题目上耗尽时间。";
+  } else {
+    ADJUTANTS.amiya.pat[0] = "博士，马原期末已经考完了。辛苦啦！如果还想复习，这个终端随时都在。";
+    ADJUTANTS.kaltsit.pat[0] = "考试已结束。复盘到此为止，接下来把精力留给更重要的下一步。";
+  }
+}
+
+// ===================== INDEXEDDB PORTRAIT STORAGE =====================
+const IDB_NAME = "mayuan_arknights_portraits_v1";
+const IDB_STORE = "images";
+let portraitUrls = {}; // key -> objectURL (from IndexedDB) or auto-detected assets/*.png|.jpg
+let avatarUrls = {}; // key -> official square avatar in assets/ (battle, stage cards, previews)
+let eliteArtUrls = {}; // adjutant key -> [E0, E1, E2] official full-body portraits
+
+function openIdb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSet(key, blob) {
+  const db = await openIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(blob, key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbGetAll() {
+  const db = await openIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readonly");
+    const store = tx.objectStore(IDB_STORE);
+    const res = {};
+    store.openCursor().onsuccess = e => {
+      const c = e.target.result;
+      if (c) { res[c.key] = c.value; c.continue(); }
+      else resolve(res);
+    };
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDelete(key) {
+  const db = await openIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).delete(key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbClear() {
+  const db = await openIdb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).clear();
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function tryLoadUrl(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+
+async function initPortraits() {
+  portraitUrls = {};
+  avatarUrls = {};
+  eliteArtUrls = {};
+
+  // 1) Load user-uploaded overrides from IndexedDB (highest priority)
+  try {
+    const blobs = await idbGetAll();
+    for (const [k, blob] of Object.entries(blobs)) {
+      if (blob instanceof Blob) portraitUrls[k] = URL.createObjectURL(blob);
+    }
+  } catch (e) {}
+
+  // 2) Built-in official Arknights artwork (offline assets/ folder)
+  for (const [k, meta] of Object.entries(PORTRAIT_META)) {
+    if (meta.eliteFiles) {
+      // Adjutants: full-body official art for the command deck, one per elite stage.
+      const stages = [];
+      for (const file of meta.eliteFiles) {
+        const candidate = `assets/${file}`;
+        stages.push((await tryLoadUrl(candidate)) ? candidate : null);
+      }
+      if (stages.some(Boolean)) eliteArtUrls[k] = stages;
+      if (meta.avatarFile) {
+        const avatar = `assets/${meta.avatarFile}`;
+        if (await tryLoadUrl(avatar)) avatarUrls[k] = avatar;
+      }
+      // Backward compatible single drop-in file, e.g. assets/amiya.png
+      if (!portraitUrls[k] && !stages.some(Boolean)) {
+        for (const ext of ["png", "jpg", "webp"]) {
+          const candidate = `assets/${meta.fileBase}.${ext}`;
+          if (await tryLoadUrl(candidate)) { portraitUrls[k] = candidate; break; }
+        }
+      }
+    } else if (!portraitUrls[k]) {
+      // Bosses: official square enemy avatars, e.g. assets/boss_skullshatterer.png
+      for (const ext of ["png", "jpg", "webp"]) {
+        const candidate = `assets/${meta.fileBase}.${ext}`;
+        if (await tryLoadUrl(candidate)) {
+          portraitUrls[k] = candidate;
+          break;
+        }
+      }
+    }
+  }
+  refreshAllPortraitViews();
+}
+
+function eliteArtFor(key) {
+  const stages = eliteArtUrls[key];
+  if (!stages) return null;
+  const idx = Math.max(0, Math.min(2, Number(save.elite) || 0));
+  for (let i = idx; i >= 0; i--) if (stages[i]) return stages[i];
+  return stages.find(Boolean) || null;
+}
+
+function renderPortraitHtml(key, compact = false) {
+  const meta = PORTRAIT_META[key] || PORTRAIT_META.amiya;
+  // User upload wins everywhere; built-in avatars are used for square combat/stage slots;
+  // the command-deck slot uses the full-body official art matching the current elite stage.
+  const src = compact
+    ? (portraitUrls[key] || avatarUrls[key] || eliteArtFor(key))
+    : (portraitUrls[key] || eliteArtFor(key) || avatarUrls[key]);
+  if (src) {
+    return `<img src="${src}" alt="${meta.name}" />`;
+  }
+  return `
+    <div class="sil-card ${compact ? "compact" : ""}" style="--sil-accent:${meta.accent}; --sil-glow:${meta.glow};">
+      <div class="sil-corner tl"></div><div class="sil-corner tr"></div>
+      <div class="sil-corner bl"></div><div class="sil-corner br"></div>
+      <div class="sil-icon">${meta.svg}</div>
+      <div class="sil-code">${meta.en}</div>
+      <div class="sil-name">${meta.name}</div>
+      <div class="sil-tip">点击右上「原版立绘」导入图片</div>
+    </div>
+  `;
+}
+
+function refreshAllPortraitViews() {
+  const deckSlot = document.getElementById("deckOpSlot");
+  if (deckSlot) deckSlot.innerHTML = renderPortraitHtml(save.adjutant, false);
+  const bHero = document.getElementById("battleHeroSlot");
+  if (bHero) bHero.innerHTML = renderPortraitHtml(save.adjutant, true);
+  if (document.getElementById("screenOps").classList.contains("active")) renderOps();
+  if (battle && document.getElementById("screenBattle").classList.contains("active")) {
+    const s = STAGES.find(x => x.id === (battle.stageId === 6 ? 6 : battle.queue[battle.idx].stage));
+    document.getElementById("battleEnemySlot").innerHTML = renderPortraitHtml(s ? s.portraitKey : "boss_theresis", true);
+  }
+  if (document.getElementById("portraitModal").classList.contains("open")) renderPortraitManager();
+}
+
+let uploadTargetKey = null;
+window.triggerUpload = function(key) {
+  uploadTargetKey = key;
+  const input = document.getElementById("hiddenFileInput");
+  input.value = "";
+  input.click();
+};
+document.getElementById("hiddenFileInput").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file || !uploadTargetKey) return;
+  try {
+    await idbSet(uploadTargetKey, file);
+    if (portraitUrls[uploadTargetKey] && portraitUrls[uploadTargetKey].startsWith("blob:")) {
+      URL.revokeObjectURL(portraitUrls[uploadTargetKey]);
+    }
+    portraitUrls[uploadTargetKey] = URL.createObjectURL(file);
+    SFX.confirm();
+    toast(`✅ 已更新「${PORTRAIT_META[uploadTargetKey].name}」立绘`);
+    refreshAllPortraitViews();
+  } catch (err) {
+    toast("图片保存失败，请换一张较小的图片重试");
+  }
+});
+
+window.removePortrait = async function(key) {
+  await idbDelete(key);
+  if (portraitUrls[key] && portraitUrls[key].startsWith("blob:")) {
+    URL.revokeObjectURL(portraitUrls[key]);
+  }
+  delete portraitUrls[key];
+  // Re-probe assets folder in case drop-in file exists
+  const meta = PORTRAIT_META[key];
+  if (!(meta.eliteFiles && (eliteArtUrls[key] || avatarUrls[key]))) {
+    for (const ext of ["png", "jpg", "webp"]) {
+      const candidate = `assets/${meta.fileBase}.${ext}`;
+      if (await tryLoadUrl(candidate)) { portraitUrls[key] = candidate; break; }
+    }
+  }
+  toast(`已清除「${meta.name}」自定义上传立绘`);
+  refreshAllPortraitViews();
+};
+
+window.clearAllPortraits = async function() {
+  if (!confirm("确定清空所有浏览器上传的立绘吗？（不会删除 assets/ 文件夹里的文件）")) return;
+  await idbClear();
+  Object.values(portraitUrls).forEach(u => { if (u && u.startsWith("blob:")) URL.revokeObjectURL(u); });
+  portraitUrls = {};
+  await initPortraits();
+  toast("已清空自定义上传立绘");
+};
+
+window.openPortraitManager = function() {
+  SFX.ui();
+  renderPortraitManager();
+  openModal("portraitModal");
+};
+function renderPortraitManager() {
+  document.getElementById("portraitSlotGrid").innerHTML = Object.entries(PORTRAIT_META).map(([key, meta]) => {
+    const hasCustom = portraitUrls[key] && portraitUrls[key].startsWith("blob:");
+    const hasBuiltIn = Boolean(avatarUrls[key] || eliteArtUrls[key] || (portraitUrls[key] && !hasCustom));
+    const fileInfo = meta.eliteFiles
+      ? `看板：${[...new Set(meta.eliteFiles)].join(" / ")} · 头像：${meta.avatarFile}`
+      : `官方头像：${meta.fileBase}.png`;
+    const status = hasCustom ? "当前使用自定义上传 · 清除后恢复官方原版" : (hasBuiltIn ? "✓ 官方原版已内置" : "未找到官方图，可上传");
+    return `
+      <div class="slot-card">
+        <div class="slot-preview">${renderPortraitHtml(key, true)}</div>
+        <div style="font-weight:800; font-size:0.9rem;">${meta.name} <span style="font-family:var(--mono); font-size:0.65rem; color:${meta.accent};">${meta.en}</span></div>
+        <div class="slot-fn" style="${hasBuiltIn && !hasCustom ? 'color:var(--green);' : ''}">${status}</div>
+        <div class="slot-fn">${fileInfo}</div>
+        <div class="slot-btns">
+          <button class="tac-btn sm amber" style="flex:1;" onclick="triggerUpload('${key}')">上传立绘</button>
+          ${hasCustom ? `<button class="tac-btn sm red" onclick="removePortrait('${key}')">清除</button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ===================== STAGES & BRIEFINGS =====================
+const STAGES = [
+  {
+    id: 1, code: "MY-1", day: "Day 1", name: "矛盾森林", bossName: "碎骨", portraitKey: "boss_skullshatterer",
+    tag: "core", tagLabel: "5页核心 1-5",
+    desc: "矛普特、主次矛盾、量变质变及方法论（核心大题主战场）",
+    brief: [
+      { t: "矛普特（共性 vs 个性）", k: "普=无处无时；特=不同/阶段/方面；共性寓于个性之中，精髓→具体问题具体分析", p: "苹果是「个性」，水果是「共性」——没有脱离苹果的抽象水果。" },
+      { t: "主次矛盾", k: "主=支配地位、决定作用；次=从属地位；相互影响、一定条件下相互转化", p: "主科先保过，考完主科副科就可能变成新重点。" },
+      { t: "量变质变", k: "质/量/度｜必要准备/必然结果、开辟道路、相互渗透｜适度/积累/促飞跃", p: "1~99℃是量变，100℃是度，变水蒸气是质变。" },
+      { t: "易错反对项", k: "矛盾论反「一点论/均衡论」；量变质变反「激变论(只质)/庸俗进化论(只量)」", p: "锁定这 4 个术语，选择题绝不丢分。" }
+    ]
+  },
+  {
+    id: 2, code: "MY-2", day: "Day 2", name: "史观遗迹", bossName: "梅菲斯特", portraitKey: "boss_mephisto",
+    tag: "core", tagLabel: "5页核心 6-9 + 补充",
+    desc: "科学技术、文化三作用、人民群众、历史人物与群众路线",
+    brief: [
+      { t: "科学技术", k: "先进生产力标志；变革生产/生活/思维方式；双刃剑（需合理社会制度保障）", p: "AI 和智能终端改变三大方式，用好造福、用不好带来风险。" },
+      { t: "文化三作用", k: "「思、精、凝」：思想指引、精神动力、凝聚力量（核心是价值观）", p: "文化指方向、给干劲、拧成一股绳。" },
+      { t: "人民群众 vs 个人", k: "人民=物质财富/精神财富/社会变革决定力量；历史人物=重大影响但不能决定趋势", p: "评价历史人物：历史分析方法 + 阶级分析方法。" },
+      { t: "群众观点与路线", k: "信/服/负/学｜一切为了、一切依靠、从群众中来、到群众中去（生命线）", p: "人民是主体，行动路线自然围绕人民展开。" }
+    ]
+  },
+  {
+    id: 3, code: "MY-3", day: "Day 3", name: "蒸汽工厂", bossName: "爱国者", portraitKey: "boss_patriot",
+    tag: "boss", tagLabel: "5页核心 + 必考计算",
+    desc: "劳动二重性、剩余价值 / c / v、m'=m/v 实战计算决战",
+    brief: [
+      { t: "劳动二重性", k: "具体劳动→使用价值；抽象劳动(无差别一般人类劳动)→价值（同一劳动两面，马政经枢纽）", p: "木匠做桌子：锯木动作造「能用」，体力脑力消耗造「值钱」。" },
+      { t: "剩余价值 & c / v", k: "c(生产资料)只转移不增殖；v(劳动力)创造剩余价值并增殖", p: "工厂机器原料(c)不生钱，工人劳动(v)才长出被占有的 m。" },
+      { t: "剩余价值率计算", k: "m' = m / v = 剩余劳动时间 / 必要劳动时间；反求 m = m' × v", p: "⚠️ 警告：分母锁定可变资本 v，绝不是 c+v（那是利润率）！" }
+    ]
+  },
+  {
+    id: 4, code: "MY-4", day: "Day 4", name: "冻原高塔", bossName: "霜星", portraitKey: "boss_frostnova",
+    tag: "supp", tagLabel: "12页补充 · 导论+Ch1",
+    desc: "三组成三来源、四特征、哲学基本问题、意识能动、AI 与六大思维",
+    brief: [
+      { t: "导论速记", k: "3组成(马哲/马政经/科社)；3来源(德古哲/英古政经/英法空社)；4特征(科人实发)", p: "当代价值：认识工具 → 行动指南 → 科学真理。" },
+      { t: "哲学基本问题 & 意识", k: "谁为本原 + 同一性(可知/不可知论)；物质根本属性=运动；意识决定因素=社会实践(劳动)", p: "意识能动4表现：目的计划、创造、指导实践、调控行为生理。" },
+      { t: "AI 与六大思维", k: "AI是本质力量对象化，人类意识是知情意统一体｜6思维：辩、历、系、战、底、创", p: "联系3特点：客观性、普遍性、多样性。" }
+    ]
+  },
+  {
+    id: 5, code: "MY-5", day: "Day 5", name: "灼热圣殿", bossName: "塔露拉", portraitKey: "boss_talulah",
+    tag: "supp", tagLabel: "12页补充 · Ch2-Ch4",
+    desc: "实践认识、真理价值、社会意识、价值规律、绝对/相对剩余价值",
+    brief: [
+      { t: "实践与真理", k: "实践3特征(客/自/社)；决定认识4点(来源/动力/目的/唯一标准)；检验原因=直接现实性", p: "真理绝对性与相对性相互依存、相互包含（绝对性颗粒）。" },
+      { t: "社会意识 & 基本矛盾", k: "独立性3表现：不同步/继承性/能动反作用(突出)；社会基本矛盾=根本动力；阶级斗争=直接动力", p: "思想路线：一切从实际出发，理论联系实际，实事求是。" },
+      { t: "价值规律 & 剩余价值", k: "积极(调比例/刺生产力/调收入)；消极(浪费/阻碍/两极分化)｜绝对=加班；相对=缩必要时间", p: "资本主义基本矛盾：生产社会化 vs 生产资料资本主义私人占有。" }
+    ]
+  },
+  {
+    id: 6, code: "MY-6", day: "Day 6", name: "伦蒂尼姆终局", bossName: "特雷西斯", portraitKey: "boss_theresis",
+    tag: "boss", tagLabel: "总决战 · 错题优先",
+    desc: "自动调用复盘库错题 + 全书核心高危 Boss + 剩余价值率终极演习",
+    brief: [
+      { t: "终局行动简报", k: "优先召唤「演习复盘库」错题，不足部分由核心大题 Boss 与计算题补足 8 波", p: "拿满三星评价，考场 85+ 战术目标基本锁定。" },
+      { t: "论述万能三步", k: "① 亮原理定义 → ② 拆辩证关系/分条写关键词 → ③ 落方法论扣材料", p: "阅卷按采分关键词给分，逻辑清晰分点作答。" }
+    ]
+  }
+];
+
+// ===================== QUESTION BANK (35 validated) =====================
+const QUESTIONS = [
+  // MY-1 碎骨
+  { id:"q1_1", stage:1, tier:"minion", enemyName:"整合运动斥候", hp:40, type:"mcq",
+    prompt:"关于矛盾的普遍性与特殊性的关系，下列表述正确的是？",
+    options:["共性寓于个性之中，个性中包含着共性，在一定条件下相互转化","个性寓于共性之中，共性包含着全部个性","普遍性只存在于自然界，特殊性只存在于人类社会","共性与个性是完全独立、永不转化的两种关系"],
+    answer:0, hint:"想想「水果」（共性）和「苹果」（个性）：没有脱离苹果的抽象水果。",
+    explain:"矛盾普特是共性与个性、一般与个别的关系：共性寓于个性之中，个性中包含着共性，一定条件下相互转化。是事物矛盾问题的精髓！" },
+  { id:"q1_2", stage:1, tier:"minion", enemyName:"整合运动士兵", hp:40, type:"mcq",
+    prompt:"在矛盾体系中，处于支配地位、对事物发展起决定作用的矛盾是？",
+    options:["次要矛盾","主要矛盾","矛盾的次要方面","外部矛盾"],
+    answer:1, hint:"就像期末复习时最重的主科，决定了你能不能稳过。",
+    explain:"主要矛盾处于支配地位、起决定作用；次要矛盾处于从属地位、起次要作用。二者相互影响、一定条件下相互转化。" },
+  { id:"q1_3", stage:1, tier:"minion", enemyName:"源石虫·α", hp:40, type:"mcq",
+    prompt:"「只承认量变而否认质变」的错误观点被称为？",
+    options:["激变论","庸俗进化论","一点论","均衡论"],
+    answer:1, hint:"慢慢磨、永远不飞跃 = 「庸俗」的慢慢进化。",
+    explain:"只承认质变否认量变是「激变论」；只承认量变否认质变是「庸俗进化论」。一点论/均衡论则是针对两点论与重点论的！" },
+  { id:"q1_4", stage:1, tier:"elite", enemyName:"爆破攻坚手", hp:65, type:"cloze",
+    prompt:"补全量变与质变的辩证关系核心关键词：",
+    template:"① 量变是质变的{{0}}，质变是量变的{{1}}；② 质变为新的量变{{2}}；③ 二者相互渗透。",
+    blanks:["必要准备","必然结果","开辟道路"],
+    bank:["必要准备","必然结果","开辟道路","唯一源泉","根本阻碍","偶然巧合"],
+    hint:"记住顺序：先准备 → 后结果 → 开新路！",
+    explain:"①量变是质变的必要准备，质变是量变的必然结果；②质变为新的量变开辟道路；③二者相互渗透（总的量变中有部分质变，质变中有量的扩张）。" },
+  { id:"q1_5", stage:1, tier:"elite", enemyName:"重装防御者", hp:65, type:"cloze",
+    prompt:"补全矛盾问题方法论（两点论与重点论）关键词：",
+    template:"{{0}}是马克思主义活的灵魂的重要方面；要坚持两点论和重点论的统一，反对{{1}}和{{2}}。",
+    blanks:["具体问题具体分析","一点论","均衡论"],
+    bank:["具体问题具体分析","一点论","均衡论","激变论","庸俗进化论","绝对主义"],
+    hint:"两点论+重点论反对的是两个「片面/平均」的论点。",
+    explain:"具体问题具体分析是马克思主义活的灵魂的一个重要方面；坚持两点论和重点论统一，反对一点论和均衡论。" },
+  { id:"q1_6", stage:1, tier:"boss", enemyName:"碎骨 · P1", hp:85, type:"boss",
+    prompt:"【高危领袖拼装】选出「量变质变规律的方法论」全部 3 条正确要点（选 3 项）：",
+    choices:["把握适度原则（防止过犹不及）","重视量的积累（从小事做起、防微杜渐）","抓住时机，促成飞跃","只承认质变否认量变","主次矛盾平均用力"],
+    correctIdx:[0,1,2], hint:"口诀：适度、积累、促飞跃！",
+    explain:"量变质变规律方法论三点：①把握适度原则；②重视量的积累；③抓住时机，促成飞跃。反对激变论与庸俗进化论。" },
+  { id:"q1_7", stage:1, tier:"boss", enemyName:"碎骨 · P2", hp:95, type:"boss",
+    prompt:"【高危领袖拼装】选出「矛盾的特殊性」3 种表现（教材 p.45-46，选 3 项）：",
+    choices:["不同事物的矛盾各有其特点","同一事物的矛盾在不同发展过程和阶段各有不同特点","诸多矛盾及每一矛盾的不同方面各有不同的性质、地位和作用","矛盾无处不在、无时不有","矛盾是完全不可认识的"],
+    correctIdx:[0,1,2], hint:"「无处不在、无时不有」是普遍性，别混进去！",
+    explain:"特殊性三条：①不同事物；②同一事物的不同发展过程和阶段；③诸多矛盾及每一矛盾的不同方面。普遍性才是无处不在、无时不有。" },
+
+  // MY-2 梅菲斯特
+  { id:"q2_1", stage:2, tier:"minion", enemyName:"整合运动医疗兵", hp:40, type:"mcq",
+    prompt:"每次科技革命都不同程度地引起人类哪三个方面的深刻变化？",
+    options:["生产方式、生活方式、思维方式","语言文字、服饰风格、饮食习惯","政治制度、法律条文、人口规模","自然规律、地壳运动、气候周期"],
+    answer:0, hint:"想想手机和AI改变了你怎么干活、怎么过日子、怎么想问题。",
+    explain:"科学技术是先进生产力的重要标志；每次科技革命都引起生产方式、生活方式和思维方式的深刻变化。" },
+  { id:"q2_2", stage:2, tier:"minion", enemyName:"牧群感染者", hp:40, type:"mcq",
+    prompt:"关于历史人物（杰出个人）在社会历史中的作用，说法正确的是？",
+    options:["历史人物决定历史发展的基本趋势","历史人物对历史发展起重大影响，但不能决定基本趋势，受客观规律制约","历史人物的出现完全是纯粹偶然，与时代无关","评价历史人物只需用今天的道德标准衡量即可"],
+    answer:1, hint:"看到「决定趋势」基本都是错项！",
+    explain:"历史人物起重大影响，但不能决定历史发展的基本趋势；时势造英雄是必然性与偶然性的统一；评价方法：历史分析+阶级分析。" },
+  { id:"q2_3", stage:2, tier:"minion", enemyName:"浮士德护卫", hp:40, type:"mcq",
+    prompt:"文化为社会发展提供凝聚力量，是因为文化的核心是？",
+    options:["科技工具","价值观","物质资料","军事力量"],
+    answer:1, hint:"能凝聚社会共识、增进价值认同的当然是……",
+    explain:"文化三作用：思想指引、精神动力、凝聚力量（文化的核心是价值观，能凝聚社会共识、增进价值认同）。" },
+  { id:"q2_4", stage:2, tier:"elite", enemyName:"整合运动术师", hp:65, type:"cloze",
+    prompt:"补全「文化在社会发展中的三大作用」：",
+    template:"① 提供{{0}}（影响方向）；② 提供{{1}}（民族复兴需要）；③ 提供{{2}}（凝聚共识）。",
+    blanks:["思想指引","精神动力","凝聚力量"],
+    bank:["思想指引","精神动力","凝聚力量","物质基础","直接工具","强制约束"],
+    hint:"3字口诀：「思、精、凝」！",
+    explain:"文化三作用：思想指引、精神动力、凝聚力量。" },
+  { id:"q2_5", stage:2, tier:"elite", enemyName:"牧群组长", hp:65, type:"cloze",
+    prompt:"补全「群众路线的基本内容」和评价历史人物的科学方法：",
+    template:"群众路线是党的{{0}}：一切为了群众，一切依靠群众，{{1}}，到群众中去。评价历史人物要用历史分析方法和{{2}}。",
+    blanks:["生命线","从群众中来","阶级分析方法"],
+    bank:["生命线","从群众中来","阶级分析方法","偶然分析法","道德审判法","根本规律"],
+    hint:"从……来，到……去；评价人物=历史+阶级。",
+    explain:"群众路线是党的生命线和根本工作路线：一切为了群众，一切依靠群众，从群众中来，到群众中去。评价历史人物：历史分析方法+阶级分析方法。" },
+  { id:"q2_6", stage:2, tier:"boss", enemyName:"梅菲斯特 · P1", hp:85, type:"boss",
+    prompt:"【高危领袖拼装】选出「人民群众是历史创造者」的 3 个方面（选 3 项）：",
+    choices:["社会物质财富的创造者","社会精神财富的创造者","社会变革的决定力量","英雄人物是社会变革的决定力量","历史发展的唯一偶然因素"],
+    correctIdx:[0,1,2], hint:"物质 + 精神 + 变革决定力量！",
+    explain:"人民群众是社会历史的主体，是：①社会物质财富的创造者；②社会精神财富的创造者；③社会变革的决定力量。" },
+  { id:"q2_7", stage:2, tier:"boss", enemyName:"梅菲斯特 · P2", hp:95, type:"boss",
+    prompt:"【高危领袖拼装】选出「马克思主义群众观点」的全部 4 条内容（选 4 项）：",
+    choices:["坚信人民群众自己解放自己","全心全意为人民服务","一切向人民群众负责","虚心向人民群众学习","让英雄代替人民包办一切"],
+    correctIdx:[0,1,2,3], hint:"口诀：信、服、负、学！",
+    explain:"群众观点四条：自己解放自己、全心全意为人民服务、一切向人民群众负责、虚心向人民群众学习。" },
+
+  // MY-3 爱国者
+  { id:"q3_1", stage:3, tier:"minion", enemyName:"游击队传令兵", hp:40, type:"mcq",
+    prompt:"关于具体劳动与抽象劳动（劳动二重性），下列说法错误的是？",
+    options:["具体劳动创造商品的使用价值","抽象劳动是无差别的一般人类劳动，形成商品的价值","劳动二重性理论是理解马克思主义政治经济学的枢纽","具体劳动和抽象劳动是先后进行的两次不同劳动"],
+    answer:3, hint:"注意题干问的是【错误】的！木匠锯木头是同一次劳动的两面。",
+    explain:"具体劳动和抽象劳动是同一劳动的两个方面，不是两种劳动、也不是两次劳动！" },
+  { id:"q3_2", stage:3, tier:"minion", enemyName:"游击队盾卫", hp:40, type:"mcq",
+    prompt:"在资本主义生产中，以生产资料形式存在、只转移价值而不增殖的资本是？",
+    options:["可变资本（v）","不变资本（c）","剩余价值（m）","商业利润"],
+    answer:1, hint:"机器、原料不会自己生出新钱，所以叫「不变」。",
+    explain:"不变资本(c)=生产资料，只转移价值不增殖；可变资本(v)=劳动力，创造剩余价值并发生增殖。" },
+  { id:"q3_3", stage:3, tier:"elite", enemyName:"萨卡兹哨兵", hp:65, type:"cloze",
+    prompt:"补全「划分不变资本与可变资本的意义」：",
+    template:"① 进一步揭示了{{0}}的源泉和剥削实质（剩余价值由{{1}}产生，不是全部资本）；② 为确定{{2}}提供了科学依据。",
+    blanks:["剩余价值","可变资本","剥削程度"],
+    bank:["剩余价值","可变资本","剥削程度","不变资本","商品价格","机器折旧"],
+    hint:"谁能长出新价值？谁决定榨了多少油水？",
+    explain:"划分 c/v 意义：①揭示剩余价值的源泉和剥削实质（由可变资本产生）；②为确定剥削程度（m'=m/v）提供科学依据。" },
+  { id:"q3_4", stage:3, tier:"elite", enemyName:"盾卫演算①", hp:65, type:"calc", unit:"%", answer:100,
+    prompt:"【必考计算 ①】某工厂不变资本 c = 80 万元，可变资本 v = 20 万元，剩余价值 m = 20 万元。求剩余价值率 m'（填写百分数前的数字，如 100）：",
+    hint:"公式：m' = m / v！记住 c = 80 万是干扰项，别放进分母！",
+    explain:"m' = m / v = 20 / 20 = 100%。如果错除 c+v (100) 会得到 20%，那是利润率！" },
+  { id:"q3_5", stage:3, tier:"elite", enemyName:"盾卫演算②", hp:65, type:"calc", unit:"%", answer:150,
+    prompt:"【必考计算 ②】某企业预付 c = 400 万元，v = 100 万元，工人创造的剩余价值 m = 150 万元。求剩余价值率 m'（%）：",
+    hint:"依然只用 m ÷ v，别管 c = 400！",
+    explain:"m' = 150 / 100 = 1.5 = 150%。" },
+  { id:"q3_6", stage:3, tier:"boss", enemyName:"爱国者 · 行军形态", hp:85, type:"calc", unit:"%", answer:100,
+    prompt:"【Boss 时间型计算】某工人每天工作 8 小时，必要劳动时间 4 小时，剩余劳动时间 4 小时。求剩余价值率 m'（%）：",
+    hint:"公式：m' = 剩余劳动时间 / 必要劳动时间。",
+    explain:"m' = 4 / 4 = 100%。" },
+  { id:"q3_7", stage:3, tier:"boss", enemyName:"爱国者 · 毁灭形态", hp:95, type:"calc", unit:"万元", answer:60,
+    prompt:"【Boss 反求计算】已知某工厂可变资本 v = 50 万元，剩余价值率 m' = 120%。求资本家获得的剩余价值 m 是多少（万元）？",
+    hint:"反求公式：m = m' × v（120% 即 1.2）。",
+    explain:"m = m' × v = 1.2 × 50 = 60 万元！" },
+
+  // MY-4 霜星
+  { id:"q4_1", stage:4, tier:"minion", enemyName:"雪怪术师", hp:40, type:"mcq",
+    prompt:"马克思主义创立的三个直接理论来源是？",
+    options:["德国古典哲学、英国古典政治经济学、英法空想社会主义","古希腊哲学、罗马法学、文艺复兴思想","法国启蒙思想、美国实用主义、德国历史学派","儒家思想、道家思想、法家思想"],
+    answer:0, hint:"德古哲、英古政经、英法空社！",
+    explain:"三个直接理论来源：德国古典哲学、英国古典政治经济学、英法空想社会主义。" },
+  { id:"q4_2", stage:4, tier:"minion", enemyName:"冰爆源石虫", hp:40, type:"mcq",
+    prompt:"马克思主义的四个鲜明特征是？",
+    options:["科学性、人民性、实践性、发展性","神秘性、永恒性、封闭性、空想性","主观性、偶然性、独立性、阶段性","机械性、直观性、形而上学性、折中性"],
+    answer:0, hint:"4 字口诀：科、人、实、发！",
+    explain:"鲜明特征：科学性、人民性、实践性、发展性。" },
+  { id:"q4_3", stage:4, tier:"minion", enemyName:"雪怪小队斥候", hp:40, type:"mcq",
+    prompt:"物质的根本属性是什么？在意识产生和发展中起决定性作用的是什么？",
+    options:["运动；社会实践特别是劳动","静止；语言文字","质量；大脑重量","颜色；自然环境"],
+    answer:0, hint:"物质一直在动；猴子变成人靠劳动。",
+    explain:"物质的根本属性是运动；时间和空间是运动着的物质的基本存在形式；社会实践特别是劳动在意识产生发展中起决定性作用。" },
+  { id:"q4_4", stage:4, tier:"minion", enemyName:"寒霜无人机", hp:45, type:"mcq",
+    prompt:"关于人工智能（AI）与人类意识的区别，下列说法正确的是？",
+    options:["人工智能已经完全具备人类的情感、信念和意志","人类意识是知情意的统一体，AI 是人的意识能动性的特殊表现","人工智能是完全独立于人类的新物种意识","AI 与人类没有任何本质区别"],
+    answer:1, hint:"AI 再强也没有人类的「知、情、意」统一。",
+    explain:"人工智能是人的意识能动性的特殊表现，是人的本质力量的对象化、现实化；人类意识是知情意的统一体。" },
+  { id:"q4_5", stage:4, tier:"elite", enemyName:"雪怪重装兵", hp:65, type:"cloze",
+    prompt:"补全「哲学基本问题两方面」与「当代价值三点」：",
+    template:"哲学基本问题：① 物质和意识{{0}}的问题；② 是否有同一性（区分可知论和{{1}}）。当代价值：认识工具、{{2}}、科学真理。",
+    blanks:["谁为本原","不可知论","行动指南"],
+    bank:["谁为本原","不可知论","行动指南","绝对真理","社会制度","唯心主义"],
+    hint:"本原→谁先；同一性→能不能认识；当代价值=工具→指南→真理。",
+    explain:"哲学基本问题两方面：谁为本原、是否具有同一性（可知论/不可知论）。当代价值：认识工具、行动指南、科学真理。" },
+  { id:"q4_6", stage:4, tier:"elite", enemyName:"雪怪队长近卫", hp:65, type:"cloze",
+    prompt:"补全「唯物辩证法核心」与「联系的三个特点」：",
+    template:"{{0}}规律是唯物辩证法的实质和核心；联系的三个特点是{{1}}、普遍性、{{2}}。",
+    blanks:["对立统一","客观性","多样性"],
+    bank:["对立统一","客观性","多样性","主观性","绝对性","唯一性"],
+    hint:"核心是「对立统一」；联系3特点：客、普、多！",
+    explain:"对立统一规律是唯物辩证法的实质和核心；联系三个特点：客观性、普遍性、多样性。" },
+  { id:"q4_7", stage:4, tier:"boss", enemyName:"霜星 · 凛冬", hp:90, type:"boss",
+    prompt:"【高危领袖拼装】选出「不断增强思维能力的六种能力」（口诀：辩历系战底创，以下已配对，请选出全部 3 个正确项）：",
+    choices:["辩证思维能力与历史思维能力","系统思维能力与战略思维能力","底线思维能力与创新思维能力","空想思维能力与宿命思维能力","唯心思维能力与教条思维能力"],
+    correctIdx:[0,1,2], hint:"背牢 6 字口诀：「辩、历、系、战、底、创」！",
+    explain:"六种思维能力：辩证思维能力、历史思维能力、系统思维能力、战略思维能力、底线思维能力、创新思维能力。" },
+
+  // MY-5 塔露拉
+  { id:"q5_1", stage:5, tier:"minion", enemyName:"乌萨斯突袭者", hp:40, type:"mcq",
+    prompt:"实践之所以能成为检验真理的唯一标准，从实践的特点看，是因为实践具有？",
+    options:["直接现实性","纯粹主观性","随机偶然性","神秘不可知性"],
+    answer:0, hint:"只有实践能把脑子里的想法变成摸得着的现实！",
+    explain:"从真理本性看：真理在于主客观相符合；从实践特点看：实践具有直接现实性。" },
+  { id:"q5_2", stage:5, tier:"minion", enemyName:"武装重装兵", hp:40, type:"mcq",
+    prompt:"人类社会发展的根本动力和阶级社会发展的直接动力分别是？",
+    options:["社会基本矛盾；阶级斗争","阶级斗争；社会基本矛盾","个人意志；社会文化","地理环境；人口数量"],
+    answer:0, hint:"基本矛盾管整个社会（根本动力）；阶级斗争管阶级社会（直接动力）。",
+    explain:"社会基本矛盾（生产力与生产关系、经济基础与上层建筑）是根本动力，生产力是最终决定力量；阶级斗争是阶级社会发展的直接动力。" },
+  { id:"q5_3", stage:5, tier:"minion", enemyName:"帝国炮火先兆", hp:45, type:"mcq",
+    prompt:"在工作日长度不变的条件下，通过缩短必要劳动时间而相对延长剩余劳动时间生产的剩余价值是？",
+    options:["绝对剩余价值","相对剩余价值","超额利润","不变资本"],
+    answer:1, hint:"工作日没拉长，只是缩必要劳动时间 = 相对！",
+    explain:"绝对剩余价值：必要劳动时间不变，延长工作日或提高劳动强度；相对剩余价值：工作日长度不变，缩短必要劳动时间。" },
+  { id:"q5_4", stage:5, tier:"elite", enemyName:"萨卡兹术师", hp:65, type:"cloze",
+    prompt:"补全「实践对认识的决定作用」四个方面：",
+    template:"① 实践是认识的{{0}}；② 是认识发展的{{1}}；③ 是认识的{{2}}；④ 是检验认识真理性的唯一标准。",
+    blanks:["来源","动力","目的"],
+    bank:["来源","动力","目的","结果","装饰","替代品"],
+    hint:"顺逻辑：从它来 → 推它动 → 为它用 → 由它验！",
+    explain:"实践决定认识四方面：来源、动力、目的、检验认识真理性的唯一标准。" },
+  { id:"q5_5", stage:5, tier:"elite", enemyName:"帝国前锋精锐", hp:65, type:"cloze",
+    prompt:"补全「价值规律」内容与「资本主义基本矛盾」：",
+    template:"商品价值量由{{0}}决定，按照{{1}}原则交换。资本主义基本矛盾是生产社会化和{{2}}之间的矛盾。",
+    blanks:["社会必要劳动时间","等价交换","生产资料资本主义私人占有"],
+    bank:["社会必要劳动时间","等价交换","生产资料资本主义私人占有","个别劳动时间","按需分配","公有制主体"],
+    hint:"社会平均时间 + 等价；集体化干活 vs 老板私人占。",
+    explain:"价值规律内容：社会必要劳动时间决定价值量，等价交换。资本主义基本矛盾：生产社会化和生产资料资本主义私人占有之间的矛盾。" },
+  { id:"q5_6", stage:5, tier:"boss", enemyName:"塔露拉 · P1", hp:85, type:"boss",
+    prompt:"【高危领袖拼装】选出「社会意识相对独立性」的全部 3 个表现（选 3 项）：",
+    choices:["与社会存在发展具有不完全同步性和不平衡性","内部各种形式之间相互影响且各有历史继承性","对社会存在具有能动的反作用（突出表现）","完全决定社会存在且脱离物质基础","在任何时代都一成不变"],
+    correctIdx:[0,1,2], hint:"不同步 + 历史继承 + 能动反作用（突出表现）！",
+    explain:"社会意识相对独立性三表现：①不完全同步性和不平衡性；②相互影响且各有历史继承性；③能动的反作用（突出表现）。" },
+  { id:"q5_7", stage:5, tier:"boss", enemyName:"塔露拉 · 灼燃", hp:95, type:"boss",
+    prompt:"【高危领袖拼装】选出「价值规律的三个积极作用」（选 3 项）：",
+    choices:["自发调节生产资料和劳动力在各生产部门之间的分配比例","自发刺激社会生产力的发展","自发调节社会收入的分配","导致社会资源浪费","导致收入两极分化"],
+    correctIdx:[0,1,2], hint:"资源浪费、阻碍进步、两极分化是【消极后果】，别选！",
+    explain:"积极作用：调节比例、刺激生产力、调节收入；消极后果：资源浪费、阻碍技术进步、收入两极分化。" }
+];
+
+const MEDALS = [
+  { id:"first_win", icon:"🗡️", name:"初阵告捷", desc:"通关任意 1 个 MY 行动" },
+  { id:"combo5", icon:"🔥", name:"五连斩", desc:"作战中达成 5 连击" },
+  { id:"calc_master", icon:"🧮", name:"核算专精", desc:"通关 MY-3 爱国者防线" },
+  { id:"flawless", icon:"💎", name:"零损撤离", desc:"满理智通关任意关卡" },
+  { id:"revenge", icon:"⚡", name:"复盘清零", desc:"在复仇演习中答对并移出错题" },
+  { id:"promoted_e1", icon:"💠", name:"精英晋升", desc:"将副官晋升至精英一" },
+  { id:"core_all", icon:"👑", name:"核心制霸", desc:"通关 MY-1 ~ MY-3（5页核心）" },
+  { id:"demon_slayer", icon:"🏆", name:"伦蒂尼姆破局", desc:"击败 MY-6 特雷西斯" }
+];
+
+// ===================== SAVE =====================
+const SAVE_KEY = "mayuan_arknights_save_v2";
+const defaultSave = () => ({
+  lv: 1, xp: 0, hp: 100, maxHp: 100, lmd: 800,
+  adjutant: "amiya", elite: 0, trust: 10, bestStreak: 0,
+  items: { hint: 2, potion: 2, shield: 1 },
+  stars: {}, wrongIds: [], medals: [], sound: true
+});
+let save = Object.assign(defaultSave(), JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem("mayuan_arknights_save_v1") || "{}"));
+save.items = Object.assign({ hint: 2, potion: 2, shield: 1 }, save.items || {});
+save.stars = save.stars || {};
+save.wrongIds = save.wrongIds || [];
+save.medals = save.medals || [];
+if (!ADJUTANTS[save.adjutant]) save.adjutant = "amiya";
+
+function persist() { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
+function xpNeed(lv) { return 80 + (lv - 1) * 40; }
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove("show"), 2500);
+}
+function unlockMedal(id) {
+  if (save.medals.includes(id)) return;
+  save.medals.push(id);
+  const m = MEDALS.find(x => x.id === id);
+  if (m) toast(`🎖️ 获得蚀刻章：${m.icon} ${m.name}`);
+  persist();
+}
+function addXp(n) {
+  save.xp += n;
+  let up = false;
+  while (save.xp >= xpNeed(save.lv)) {
+    save.xp -= xpNeed(save.lv); save.lv++; save.maxHp += 15; save.hp = save.maxHp; up = true;
+  }
+  if (up) { SFX.promo(); toast(`⚡ 等级提升 Lv.${save.lv}！理智上限提升至 ${save.maxHp}`); }
+}
+function addTrust(n) { save.trust = Math.min(200, save.trust + n); }
+
+// ===================== NAVIGATION & UI =====================
+window.goScreen = function(id) {
+  SFX.ui();
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if (id === "screenOps") renderOps();
+  updateHud();
+  refreshAllPortraitViews();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+window.closeModal = function(id) { document.getElementById(id).classList.remove("open"); };
+
+function updateHud() {
+  const meta = PORTRAIT_META[save.adjutant];
+  refreshExamCountdown();
+  document.getElementById("hudLv").textContent = save.lv;
+  document.getElementById("hudEliteTag").textContent = `E${save.elite}`;
+  document.getElementById("hudHp").textContent = save.hp;
+  document.getElementById("hudMaxHp").textContent = save.maxHp;
+  document.getElementById("hudLmd").textContent = save.lmd;
+  document.getElementById("hudCombo").textContent = battle ? battle.streak : save.bestStreak;
+  document.getElementById("wrongCount").textContent = save.wrongIds.length;
+  document.getElementById("invHintDeck").textContent = save.items.hint;
+  document.getElementById("invPotDeck").textContent = save.items.potion;
+  document.getElementById("invShiDeck").textContent = save.items.shield;
+  document.getElementById("xpLabel").textContent = `${save.xp} / ${xpNeed(save.lv)}`;
+  document.getElementById("xpFill").style.width = `${Math.min(100, Math.round(save.xp / xpNeed(save.lv) * 100))}%`;
+  document.getElementById("totalStarsTxt").textContent = Object.values(save.stars).reduce((a,b)=>a+b, 0);
+  document.getElementById("btnSound").textContent = save.sound ? "SFX: ON" : "SFX: OFF";
+  document.getElementById("opTrustTop").textContent = save.trust;
+  document.getElementById("trustLabel").textContent = `信赖 ${save.trust}%`;
+  document.getElementById("deckOpName").textContent = meta.name;
+  document.getElementById("deckOpClass").textContent = meta.cls;
+  document.getElementById("deckVoiceMeta").textContent = `PRTS VOICE LOG // ${meta.name}`;
+  document.getElementById("btnAdjAmiya").classList.toggle("amber", save.adjutant === "amiya");
+  document.getElementById("btnAdjKaltsit").classList.toggle("green", save.adjutant === "kaltsit");
+
+  const opFrame = document.getElementById("opFrame");
+  opFrame.classList.remove("e1", "e2");
+  if (save.elite === 1) opFrame.classList.add("e1");
+  if (save.elite >= 2) opFrame.classList.add("e2");
+  document.getElementById("opPromoBadge").textContent = `ELITE ${save.elite} // ${save.elite===2?"精锐助理":(save.elite===1?"进阶干员":"助理干员")}`;
+}
+
+window.switchAdjutant = function(key) {
+  if (!ADJUTANTS[key]) return;
+  SFX.confirm();
+  save.adjutant = key;
+  persist();
+  updateHud();
+  refreshAllPortraitViews();
+  document.getElementById("deckDialogueText").textContent = ADJUTANTS[key].pat[0];
+};
+
+window.patAdjutant = function() {
+  SFX.confirm();
+  addTrust(2);
+  persist();
+  const v = ADJUTANTS[save.adjutant];
+  const pool = save.elite >= 2 ? v.pat.concat(v.patE2) : v.pat;
+  document.getElementById("deckDialogueText").textContent = pool[Math.floor(Math.random() * pool.length)];
+  updateHud();
+};
+
+function renderOps() {
+  document.getElementById("opGrid").innerHTML = STAGES.map(s => {
+    const st = save.stars[s.id] || 0;
+    const starStr = `<span style="color:${st>0?'var(--accent)':'#444a59'}">${"★".repeat(st)}${"☆".repeat(3-st)}</span>`;
+    const tagCls = s.tag === "core" ? "tag-core" : (s.tag === "boss" ? "tag-boss" : "tag-supp");
+    return `
+      <div class="stage-card ${st>0?'cleared':''}" onclick="openBrief(${s.id})">
+        <div class="stage-top">
+          <div class="stage-thumb"><div class="portrait-slot">${renderPortraitHtml(s.portraitKey, true)}</div></div>
+          <div style="flex:1; min-width:0;">
+            <div class="stage-code">${s.code} // ${s.day}</div>
+            <div class="stage-title">${s.name}</div>
+            <div class="stage-stars">${starStr}</div>
+            <div style="font-size:0.74rem; color:var(--muted);">BOSS: <strong style="color:#eef1f6;">${s.bossName}</strong></div>
+          </div>
+        </div>
+        <div class="stage-body">${s.desc}</div>
+        <div class="stage-foot">
+          <span class="tag ${tagCls}">${s.tagLabel}</span>
+          <span style="color:var(--accent); font-weight:800;">${st>0?"REPLAY ▸":"DEPLOY ▸"}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ===================== BRIEFING & BATTLE =====================
+let pendingStage = 1;
+window.openBrief = function(id) {
+  SFX.ui();
+  pendingStage = id;
+  const s = STAGES.find(x => x.id === id);
+  document.getElementById("briefTitle").textContent = `PRTS 战术简报 // ${s.code} ${s.name}`;
+  document.getElementById("briefBody").innerHTML = `
+    <div style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+      高危目标：<strong style="color:#ff8a8a;">${s.bossName}</strong> &nbsp;|&nbsp; 阅读 1 分钟即可大幅提升暴击率。
+    </div>
+    ${s.brief.map(b => `
+      <div class="brief-row">
+        <div><strong>【${b.t}】</strong> ${b.k}</div>
+        <div class="brief-plain">💡 白话理解：${b.p}</div>
+      </div>
+    `).join("")}
+  `;
+  openModal("briefModal");
+};
+document.getElementById("btnDeploy").addEventListener("click", () => {
+  closeModal("briefModal");
+  startBattle(pendingStage, false);
+});
+
+let battle = null;
+function buildFinalQueue() {
+  const arr = [];
+  save.wrongIds.forEach(id => { const q = QUESTIONS.find(x => x.id === id); if (q) arr.push(q); });
+  ["q1_6","q1_7","q2_6","q3_4","q3_7","q4_7","q5_6","q5_7","q1_1","q2_4","q3_3"].forEach(pid => {
+    if (arr.length >= 8) return;
+    if (!arr.some(x => x.id === pid)) { const q = QUESTIONS.find(x => x.id === pid); if (q) arr.push(q); }
+  });
+  return arr.slice(0, 8);
+}
+
+function startBattle(stageId, isRevenge) {
+  let queue = [], label = "";
+  if (isRevenge) {
+    queue = save.wrongIds.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+    label = "REV-OPS // 复盘复仇演习";
+  } else if (stageId === 6) {
+    queue = buildFinalQueue();
+    label = "MY-6 // 伦蒂尼姆终局";
+  } else {
+    queue = QUESTIONS.filter(q => q.stage === stageId);
+    const s = STAGES.find(x => x.id === stageId);
+    label = `${s.code} // ${s.name}`;
+  }
+  if (!queue.length) { toast("复盘库当前为空，无需演习。"); return; }
+
+  save.hp = save.maxHp; persist();
+  battle = {
+    stageId, isRevenge, label, queue,
+    idx: 0, enemyHp: 100, enemyMaxHp: 100,
+    streak: 0, wrongCount: 0, correctCount: 0,
+    shieldOn: false, answered: false, hintUsed: false,
+    clozePicks: [], bossPicks: []
+  };
+  document.getElementById("bStageLabel").textContent = label;
+  goScreen("screenBattle");
+  loadWave();
+}
+
+function floatText(targetBoxId, txt, color) {
+  const stage = document.getElementById("combatStage");
+  const target = document.getElementById(targetBoxId);
+  const sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "float-callout"; el.textContent = txt; el.style.color = color;
+  el.style.left = (tr.left - sr.left + 8) + "px";
+  el.style.top = (tr.top - sr.top + 4) + "px";
+  stage.appendChild(el);
+  setTimeout(() => el.remove(), 980);
+}
+
+function updateBattleHud() {
+  const q = battle.queue[battle.idx];
+  const opMeta = PORTRAIT_META[save.adjutant];
+  document.getElementById("bHeroElite").textContent = `E${save.elite}`;
+  document.getElementById("bHeroName").textContent = opMeta.name;
+  document.getElementById("bCommSender").textContent = `[${opMeta.name}]`;
+  document.getElementById("bHeroLv").textContent = save.lv;
+  document.getElementById("bHeroHpTxt").textContent = `理智 ${save.hp} / ${save.maxHp}`;
+  document.getElementById("bHeroHpBar").style.width = `${Math.max(0, Math.round(save.hp/save.maxHp*100))}%`;
+  document.getElementById("bEnemyTier").textContent = q.tier==="boss" ? "HOSTILE // 高危领袖" : (q.tier==="elite" ? "HOSTILE // 精英单位" : "HOSTILE // 普通敌军");
+  document.getElementById("bEnemyName").textContent = q.enemyName;
+  document.getElementById("bEnemyHpTxt").textContent = `HP ${Math.max(0,battle.enemyHp)} / ${battle.enemyMaxHp}`;
+  document.getElementById("bEnemyHpBar").style.width = `${Math.max(0, Math.round(battle.enemyHp/battle.enemyMaxHp*100))}%`;
+  document.getElementById("bWaveLabel").textContent = `WAVE ${battle.idx+1} / ${battle.queue.length}`;
+  document.getElementById("bComboTxt").textContent = `COMBO ×${battle.streak}`;
+  document.getElementById("bInvHint").textContent = save.items.hint;
+  document.getElementById("bInvPot").textContent = save.items.potion;
+  document.getElementById("bInvShi").textContent = save.items.shield;
+  document.getElementById("useHintBtn").disabled = save.items.hint <= 0 || battle.answered || battle.hintUsed;
+  document.getElementById("usePotBtn").disabled = save.items.potion <= 0 || save.hp >= save.maxHp;
+  document.getElementById("useShiBtn").disabled = save.items.shield <= 0 || battle.shieldOn;
+  document.getElementById("shieldOnBadge").style.display = battle.shieldOn ? "inline" : "none";
+  updateHud();
+}
+
+function loadWave() {
+  const q = battle.queue[battle.idx];
+  battle.enemyMaxHp = q.hp || 50; battle.enemyHp = battle.enemyMaxHp;
+  battle.answered = false; battle.hintUsed = false;
+  battle.clozePicks = q.type==="cloze" ? new Array(q.blanks.length).fill(null) : [];
+  battle.bossPicks = [];
+  const s = STAGES.find(x => x.id === (battle.stageId === 6 ? 6 : q.stage));
+  document.getElementById("battleHeroSlot").innerHTML = renderPortraitHtml(save.adjutant, true);
+  document.getElementById("battleEnemySlot").innerHTML = renderPortraitHtml(s ? s.portraitKey : "boss_theresis", true);
+  document.getElementById("battleCommText").textContent = q.tier==="boss" ? "检测到高危领袖目标！调动全部采分点，一击破防！" : "目标已锁定。选出最准确的表述。";
+  updateBattleHud();
+  renderQ(null);
+}
+
+function renderQ(hintText) {
+  const q = battle.queue[battle.idx];
+  const term = document.getElementById("qTerminal");
+  const typeName = { mcq:"单项研判", cloze:"词块填充", boss:"采分点拼装", calc:"数值演算" }[q.type];
+  const tierCls = q.tier==="boss"?"tag-boss":(q.tier==="elite"?"tag-core":"tag-supp");
+
+  let body = "";
+  if (q.type === "mcq") {
+    body = `<div class="opt-grid" id="optGrid">${q.options.map((o,i)=>`<button class="opt-btn" onclick="answerMcq(${i},this)">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}</div>`;
+  } else if (q.type === "cloze") {
+    let tpl = q.template;
+    q.blanks.forEach((_, i) => {
+      const pick = battle.clozePicks[i];
+      tpl = tpl.replace(`{{${i}}}`, `<span class="slot ${pick!==null?'filled':''}" id="slot-${i}" onclick="unpickCloze(${i})">${pick!==null?q.bank[pick]:`空${i+1}`}</span>`);
+    });
+    body = `
+      <div class="cloze-box">${tpl}</div>
+      <div style="font-size:0.76rem; color:var(--muted); margin-bottom:6px; font-family:var(--mono);">CLICK CHIPS IN ORDER // 点击槽位可撤回</div>
+      <div class="bank">${q.bank.map((w,i)=>{
+        const used = battle.clozePicks.includes(i);
+        const hinted = battle.hintUsed && q.blanks.includes(w);
+        return `<button class="chip-word ${hinted?'hinted':''}" ${used?'disabled':''} onclick="pickCloze(${i})">${w}</button>`;
+      }).join("")}</div>
+      <button class="tac-btn amber" id="btnSubCloze" onclick="submitCloze()">▸ 确认打击 SUBMIT</button>
+    `;
+  } else if (q.type === "boss") {
+    body = `
+      <div style="font-family:var(--mono); font-size:0.76rem; color:var(--accent); margin-bottom:8px;">SELECTED ${battle.bossPicks.length} / ${q.correctIdx.length}</div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+        ${q.choices.map((c,i)=>{
+          const sel = battle.bossPicks.includes(i);
+          const hinted = battle.hintUsed && q.correctIdx.includes(i);
+          return `<button class="opt-btn ${sel?'correct':''} ${hinted?'hinted':''}" onclick="toggleBoss(${i})">${sel?"■ ":"□ "}${c}</button>`;
+        }).join("")}
+      </div>
+      <button class="tac-btn amber" onclick="submitBoss()">⚡ 释放终极指令 EXECUTE</button>
+    `;
+  } else if (q.type === "calc") {
+    body = `
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <input class="calc-input" id="calcInput" type="number" placeholder="0" onkeydown="if(event.key==='Enter') submitCalc();" />
+        <strong style="color:var(--accent); font-family:var(--mono);">${q.unit}</strong>
+        <button class="tac-btn amber" onclick="submitCalc()">▸ 确认演算</button>
+      </div>
+    `;
+  }
+
+  term.innerHTML = `
+    <div class="q-head">
+      <span class="tag ${tierCls}">${q.tier.toUpperCase()}</span>
+      <span class="tag" style="color:var(--text); border-color:var(--line-bright);">${typeName}</span>
+    </div>
+    <div class="q-prompt">${q.prompt}</div>
+    ${hintText ? `<div class="hint-banner">💡 信标解析：${hintText}</div>` : ""}
+    ${body}
+    <div id="fbArea"></div>
+  `;
+}
+
+function resolve(ok, explain) {
+  const q = battle.queue[battle.idx];
+  battle.answered = true;
+  const heroBox = document.getElementById("heroPortraitBox");
+  const enemyBox = document.getElementById("enemyPortraitBox");
+  const stageEl = document.getElementById("combatStage");
+  const v = ADJUTANTS[save.adjutant];
+
+  if (ok) {
+    battle.streak++; battle.correctCount++;
+    if (battle.streak > save.bestStreak) save.bestStreak = battle.streak;
+    if (battle.streak >= 5) unlockMedal("combo5");
+    addTrust(1);
+
+    const crit = battle.streak >= 3 || q.type === "calc";
+    battle.enemyHp = 0;
+    const lmdGain = ((q.tier==="boss"?180:(q.tier==="elite"?110:70)) + Math.min(80, battle.streak*15)) * (battle.isRevenge?2:1);
+    const xpGain = q.tier==="boss"?35:(q.tier==="elite"?22:15);
+    save.lmd += lmdGain; addXp(xpGain);
+    if (save.wrongIds.includes(q.id)) {
+      save.wrongIds = save.wrongIds.filter(x => x !== q.id);
+      if (battle.isRevenge) unlockMedal("revenge");
+    }
+
+    heroBox.classList.remove("hero-atk"); void heroBox.offsetWidth; heroBox.classList.add("hero-atk");
+    const dealtDamage = battle.enemyMaxHp;
+    setTimeout(() => {
+      enemyBox.classList.remove("hit"); void enemyBox.offsetWidth; enemyBox.classList.add("hit");
+      stageEl.classList.remove("shake"); void stageEl.offsetWidth; stageEl.classList.add("shake");
+      floatText("enemyPortraitBox", crit ? `CRITICAL -${dealtDamage}` : `-${dealtDamage}`, crit ? "#f5b800" : "#2ec5ff");
+    }, 90);
+    crit ? SFX.crit() : SFX.hit();
+    const lines = crit ? v.crit : v.winHit;
+    document.getElementById("battleCommText").textContent = lines[Math.floor(Math.random()*lines.length)];
+
+    document.getElementById("fbArea").innerHTML = `
+      <div class="fb-box ok">
+        <div><strong>目标已清除！</strong> +${xpGain} EXP &nbsp;|&nbsp; +${lmdGain} 龙门币 &nbsp;|&nbsp; 信赖 +1%</div>
+        <div class="fb-sub">${explain}</div>
+      </div>
+      <div style="text-align:right; margin-top:10px;">
+        <button class="tac-btn green" onclick="nextWave()">${battle.idx+1>=battle.queue.length?"完成行动 REPORT ▸":"下一波次 NEXT ▸"}</button>
+      </div>
+    `;
+  } else {
+    battle.wrongCount++;
+    if (!save.wrongIds.includes(q.id)) save.wrongIds.push(q.id);
+    enemyBox.classList.remove("enemy-atk"); void enemyBox.offsetWidth; enemyBox.classList.add("enemy-atk");
+
+    let msg = "";
+    if (battle.shieldOn) {
+      battle.shieldOn = false; SFX.shield();
+      floatText("heroPortraitBox", "BLOCKED", "#2ec5ff");
+      document.getElementById("battleCommText").textContent = v.shield[0];
+      msg = "折跃护盾抵消了理智损失，连击完整保留。";
+    } else {
+      battle.streak = 0;
+      const dmg = q.tier==="boss" ? 28 : 18;
+      save.hp = Math.max(0, save.hp - dmg); SFX.err();
+      setTimeout(() => {
+        heroBox.classList.remove("hit"); void heroBox.offsetWidth; heroBox.classList.add("hit");
+        stageEl.classList.remove("shake"); void stageEl.offsetWidth; stageEl.classList.add("shake");
+        floatText("heroPortraitBox", `-${dmg}`, "#ea4848");
+      }, 90);
+      document.getElementById("battleCommText").textContent = v.hurt[Math.floor(Math.random()*v.hurt.length)];
+      msg = `理智 -${dmg}，该题已自动归档至「演习复盘库」。`;
+    }
+    const dead = save.hp <= 0;
+    document.getElementById("fbArea").innerHTML = `
+      <div class="fb-box err">
+        <div><strong>行动受挫！</strong> ${msg}</div>
+        <div class="fb-sub">📌 标准解析：${explain}</div>
+      </div>
+      <div style="text-align:right; margin-top:10px;">
+        <button class="tac-btn ${dead?'red':'amber'}" onclick="${dead?'endBattle(false)':'nextWave()'}">${dead?'查看战损 REPORT':(battle.idx+1>=battle.queue.length?'结算战果':'重整阵型 NEXT ▸')}</button>
+      </div>
+    `;
+  }
+  persist(); updateBattleHud();
+}
+
+window.answerMcq = function(idx, btn) {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  document.querySelectorAll("#optGrid .opt-btn").forEach((b,i)=>{ b.disabled = true; if (i === q.answer) b.classList.add("correct"); });
+  if (idx !== q.answer) btn.classList.add("wrong");
+  resolve(idx === q.answer, q.explain);
+};
+window.pickCloze = function(i) { if (battle.answered) return; SFX.ui(); const pos = battle.clozePicks.indexOf(null); if (pos===-1) return; battle.clozePicks[pos] = i; renderQ(battle.hintUsed?battle.queue[battle.idx].hint:null); };
+window.unpickCloze = function(pos) { if (battle.answered) return; SFX.ui(); battle.clozePicks[pos] = null; renderQ(battle.hintUsed?battle.queue[battle.idx].hint:null); };
+window.submitCloze = function() {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  if (battle.clozePicks.includes(null)) { toast("仍有空位未填充！"); return; }
+  let ok = true;
+  q.blanks.forEach((ans,i)=>{ const el = document.getElementById("slot-"+i); if (q.bank[battle.clozePicks[i]]===ans) el.classList.add("ok"); else { el.classList.add("err"); ok = false; } });
+  const btn = document.getElementById("btnSubCloze"); if (btn) btn.disabled = true;
+  resolve(ok, `标准答案：${q.blanks.join(" / ")}。${q.explain}`);
+};
+window.toggleBoss = function(i) { if (battle.answered) return; SFX.ui(); battle.bossPicks = battle.bossPicks.includes(i) ? battle.bossPicks.filter(x=>x!==i) : [...battle.bossPicks, i]; renderQ(battle.hintUsed?battle.queue[battle.idx].hint:null); };
+window.submitBoss = function() {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  if (!battle.bossPicks.length) { toast("请至少选择 1 个采分点！"); return; }
+  resolve([...battle.bossPicks].sort().join(",") === [...q.correctIdx].sort().join(","), `正确采分点：${q.correctIdx.map(i=>`「${q.choices[i]}」`).join("、")}。${q.explain}`);
+};
+window.submitCalc = function() {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  const v = parseFloat(document.getElementById("calcInput").value);
+  if (isNaN(v)) { toast("请输入演算结果！"); return; }
+  resolve(Math.abs(v - q.answer) < 0.01, `正确答案：${q.answer}${q.unit}。${q.explain}`);
+};
+window.nextWave = function() { battle.idx++; if (battle.idx >= battle.queue.length) endBattle(true); else loadWave(); };
+
+window.endBattle = function(won) {
+  if (won) {
+    SFX.win();
+    const rewardLmd = battle.isRevenge ? 450 : 350, rewardXp = battle.isRevenge ? 35 : 50;
+    save.lmd += rewardLmd; addXp(rewardXp); addTrust(4);
+    let stars = 0;
+    if (!battle.isRevenge) {
+      stars = battle.wrongCount===0 ? 3 : (battle.wrongCount<=1 ? 2 : 1);
+      save.stars[battle.stageId] = Math.max(save.stars[battle.stageId]||0, stars);
+      unlockMedal("first_win");
+      if (save.hp === save.maxHp) unlockMedal("flawless");
+      if (battle.stageId === 3) unlockMedal("calc_master");
+      if (battle.stageId === 6) unlockMedal("demon_slayer");
+      if ([1,2,3].every(id => save.stars[id] > 0)) unlockMedal("core_all");
+    }
+    persist();
+    document.getElementById("resultBody").innerHTML = `
+      <div style="font-family:var(--mono); font-size:0.78rem; color:var(--accent); letter-spacing:2px;">MISSION ACCOMPLISHED</div>
+      <h2 style="font-size:1.85rem; color:#fff; margin:4px 0;">行动成功</h2>
+      ${!battle.isRevenge ? `<div style="font-size:1.9rem; color:var(--accent); letter-spacing:6px;">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div>` : ""}
+      <div style="margin:12px 0; font-size:0.92rem; color:var(--muted);">
+        命中 <strong style="color:#fff;">${battle.correctCount}/${battle.queue.length}</strong> &nbsp;|&nbsp;
+        报酬 <strong style="color:var(--accent);">+${rewardLmd} 龙门币</strong> &nbsp;|&nbsp;
+        <strong style="color:var(--cyan);">+${rewardXp} EXP</strong> &nbsp;|&nbsp; 信赖 +4%
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="tac-btn" onclick="closeModal('resultModal'); battle=null; goScreen('screenOps');">返回作战地图</button>
+        ${!battle.isRevenge && battle.stageId < 6 ? `<button class="tac-btn amber" onclick="closeModal('resultModal'); openBrief(${battle.stageId+1});">前往下一关 ▸</button>` : ""}
+      </div>
+    `;
+  } else {
+    SFX.lose(); save.hp = save.maxHp; persist();
+    document.getElementById("resultBody").innerHTML = `
+      <div style="font-family:var(--mono); font-size:0.78rem; color:var(--red); letter-spacing:2px;">OPERATION FAILED</div>
+      <h2 style="font-size:1.75rem; color:#ff8e8e; margin:4px 0;">理智耗尽撤离</h2>
+      <p style="color:var(--muted); margin:10px 0 16px; font-size:0.9rem;">失误条目已同步至复盘库。理智已自动恢复，随时可重新部署。</p>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="tac-btn" onclick="closeModal('resultModal'); battle=null; goScreen('screenOps');">返回地图</button>
+        <button class="tac-btn red" onclick="closeModal('resultModal'); startBattle(${battle.stageId}, ${battle.isRevenge});">重新部署</button>
+      </div>
+    `;
+  }
+  openModal("resultModal");
+};
+window.retreatBattle = function() { battle = null; goScreen("screenOps"); };
+
+// ===================== ITEMS / SHOP / WRONG / PROMOTE =====================
+document.getElementById("useHintBtn").addEventListener("click", () => {
+  if (!battle || save.items.hint<=0 || battle.answered || battle.hintUsed) return;
+  save.items.hint--; battle.hintUsed = true; SFX.shield(); persist();
+  const q = battle.queue[battle.idx]; renderQ(q.hint);
+  if (q.type==="mcq") { let dim=0; document.querySelectorAll("#optGrid .opt-btn").forEach((b,i)=>{ if (i!==q.answer && dim<2){ b.classList.add("dim"); dim++; } }); }
+  updateBattleHud();
+});
+document.getElementById("usePotBtn").addEventListener("click", () => {
+  if (!battle || save.items.potion<=0 || save.hp>=save.maxHp) return;
+  save.items.potion--; const h = Math.min(40, save.maxHp-save.hp); save.hp += h; SFX.heal();
+  floatText("heroPortraitBox", `+${h} SANITY`, "#33d17a"); persist(); updateBattleHud();
+});
+document.getElementById("useShiBtn").addEventListener("click", () => {
+  if (!battle || save.items.shield<=0 || battle.shieldOn) return;
+  save.items.shield--; battle.shieldOn = true; SFX.shield();
+  toast("🛡️ 折跃护盾已激活：下一次失误不扣理智不断连击"); persist(); updateBattleHud();
+});
+
+window.openShop = function() {
+  SFX.ui();
+  document.getElementById("shopLmd").textContent = save.lmd;
+  document.getElementById("sInvHint").textContent = save.items.hint;
+  document.getElementById("sInvPot").textContent = save.items.potion;
+  document.getElementById("sInvShi").textContent = save.items.shield;
+  openModal("shopModal");
+};
+window.buyItem = function(key, cost) {
+  if (save.lmd < cost) { toast("龙门币不足，去完成一次作战即可获取！"); return; }
+  save.lmd -= cost; save.items[key]++; SFX.confirm(); persist();
+  openShop(); updateHud(); if (battle) updateBattleHud(); toast("采购成功，已入库。");
+};
+
+window.openWrongBook = function() {
+  SFX.ui();
+  const body = document.getElementById("wrongBody");
+  if (!save.wrongIds.length) {
+    body.innerHTML = `<div style="text-align:center; padding:26px; color:var(--green);">✓ 复盘库清零！当前无待复仇题目。</div>`;
+    document.getElementById("btnRevenge").style.display = "none";
+  } else {
+    document.getElementById("btnRevenge").style.display = "inline-flex";
+    body.innerHTML = save.wrongIds.map(id => {
+      const q = QUESTIONS.find(x => x.id === id);
+      return q ? `<div class="brief-row"><strong>[MY-${q.stage}]</strong> ${q.prompt}<div class="brief-plain">提示：${q.hint}</div></div>` : "";
+    }).join("");
+  }
+  openModal("wrongModal");
+};
+document.getElementById("btnRevenge").addEventListener("click", () => { closeModal("wrongModal"); startBattle(0, true); });
+
+window.openOperatorModal = function() {
+  SFX.ui();
+  const clearedCount = Object.keys(save.stars).filter(k => save.stars[k] > 0).length;
+  const promoBox = document.getElementById("promoPanel");
+  if (save.elite === 0) {
+    const can = save.lv >= 2 || clearedCount >= 1;
+    promoBox.innerHTML = `<div><strong style="color:var(--cyan);">下一阶段：精英一（E1）</strong><div style="font-size:0.78rem; color:var(--muted);">条件：Lv.2 或 通关任意 1 关 ｜ 奖励：理智上限 +25、解锁青色光效框</div></div><button class="tac-btn cyan" ${can?"":"disabled"} onclick="promoteOperator()">立即晋升 E1</button>`;
+  } else if (save.elite === 1) {
+    const can = save.lv >= 4 || [1,2,3].every(id => save.stars[id] > 0);
+    promoBox.innerHTML = `<div><strong style="color:var(--accent);">下一阶段：精英二（E2）</strong><div style="font-size:0.78rem; color:var(--muted);">条件：Lv.4 或 通关 MY-1~MY-3 ｜ 奖励：理智上限 +35、解锁琥珀金辉与专属台词</div></div><button class="tac-btn amber" ${can?"":"disabled"} onclick="promoteOperator()">立即晋升 E2</button>`;
+  } else {
+    promoBox.innerHTML = `<div><strong style="color:var(--accent);">👑 已达最高晋升阶段：精英二（E2）</strong><div style="font-size:0.78rem; color:var(--muted);">当前副官：${PORTRAIT_META[save.adjutant].name} · 信赖值 ${save.trust}%</div></div>`;
+  }
+  document.getElementById("medalGrid").innerHTML = MEDALS.map(m => {
+    const on = save.medals.includes(m.id);
+    return `<div class="medal ${on?'on':''}"><div style="font-size:1.6rem;">${on?m.icon:'🔒'}</div><div style="font-weight:800; margin-top:3px; color:${on?'var(--accent)':'var(--muted)'};">${m.name}</div><div style="font-size:0.7rem; color:var(--muted); margin-top:2px;">${m.desc}</div></div>`;
+  }).join("");
+  openModal("operatorModal");
+};
+window.promoteOperator = function() {
+  if (save.elite === 0) { save.elite = 1; save.maxHp += 25; save.hp = save.maxHp; unlockMedal("promoted_e1"); SFX.promo(); toast("💠 晋升至精英一（E1）！理智上限 +25"); }
+  else if (save.elite === 1) { save.elite = 2; save.maxHp += 35; save.hp = save.maxHp; SFX.promo(); toast("👑 晋升至精英二（E2）！解锁专属语音与金色终端框"); }
+  persist(); updateHud(); refreshAllPortraitViews(); openOperatorModal();
+};
+
+document.getElementById("btnSound").addEventListener("click", () => { save.sound = !save.sound; persist(); updateHud(); if (save.sound) SFX.ui(); });
+window.resetSave = function() {
+  if (confirm("确定要重置明日方舟风终端存档吗？（已上传的立绘不会丢失）")) {
+    save = defaultSave(); persist(); updateHud(); refreshAllPortraitViews();
+    document.getElementById("deckDialogueText").textContent = ADJUTANTS[save.adjutant].pat[0];
+    toast("终端存档已重置。");
+  }
+};
+
+// Init
+refreshExamCountdown();
+document.getElementById("deckDialogueText").textContent = ADJUTANTS[save.adjutant].pat[0];
+updateHud();
+refreshAllPortraitViews();
+initPortraits();
+</script>
+</body>
+</html>

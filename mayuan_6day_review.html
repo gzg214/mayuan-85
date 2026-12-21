@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>马原期末 6 天冲刺 85+｜互动背诵卡片</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --core: #dc2626;
+    --core-soft: #fef2f2;
+    --supp: #0f766e;
+    --supp-soft: #f0fdfa;
+    --ok: #16a34a;
+    --ok-soft: #f0fdf4;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    padding-bottom: 60px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #3b82f6 100%);
+    color: #fff;
+    padding: 20px 18px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(30, 58, 138, 0.18);
+  }
+  .header-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 {
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .subtitle {
+    font-size: 0.84rem;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+  .progress-wrap {
+    min-width: 220px;
+    flex: 0 1 280px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    margin-bottom: 4px;
+    opacity: 0.95;
+  }
+  .progress-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.28);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #4ade80;
+    width: 0%;
+    transition: width 0.25s ease;
+    border-radius: 999px;
+  }
+
+  /* Nav Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tab-btn {
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.24); }
+  .tab-btn.active {
+    background: #fff;
+    color: #1e3a8a;
+    border-color: #fff;
+    font-weight: 700;
+  }
+
+  main {
+    max-width: 1020px;
+    margin: 18px auto 0;
+    padding: 0 14px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Filter Bar */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-weight: 600;
+  }
+  .search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .search-input {
+    flex: 1 1 200px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+  .action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface-soft); border-color: #cbd5e1; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-danger-ghost { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+  .btn-danger-ghost:hover { background: #fee2e2; }
+
+  .stats-line {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 2px 4px 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Study Cards */
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card.status-mastered {
+    border-left: 4px solid var(--ok);
+  }
+  .card.status-fuzzy {
+    border-left: 4px solid var(--warn);
+  }
+  .card.status-new {
+    border-left: 4px solid #cbd5e1;
+  }
+  .card.priority-core.status-new {
+    border-left: 4px solid var(--core);
+  }
+
+  .card-head {
+    padding: 13px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-head:hover { background: #fafcff; }
+  .check-wrap {
+    padding-top: 2px;
+    display: flex;
+    align-items: center;
+  }
+  .card-check {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--ok);
+    cursor: pointer;
+  }
+  .card-title-area {
+    flex: 1;
+    min-width: 0;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .badge-core { background: var(--core-soft); color: var(--core); }
+  .badge-supp { background: var(--supp-soft); color: var(--supp); }
+  .badge-day { background: var(--primary-soft); color: var(--primary); }
+  .badge-type { background: #f1f5f9; color: #334155; }
+  .badge-calc { background: var(--purple-soft); color: var(--purple); }
+  .badge-page { background: #f8fafc; color: var(--muted); border: 1px solid var(--border); font-weight: 500; }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+  }
+  .card.status-mastered .card-title {
+    color: #475569;
+  }
+  .toggle-icon {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding-top: 4px;
+    transition: transform 0.2s;
+  }
+  .card.open .toggle-icon { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 16px 15px 47px;
+    border-top: 1px dashed var(--border);
+  }
+  .card.open .card-body { display: block; }
+
+  @media (max-width: 600px) {
+    .card-body { padding: 0 14px 14px 14px; }
+  }
+
+  .block {
+    margin-top: 11px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+  }
+  .block-plain {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+  }
+  .block-mnemonic {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+  }
+  .block-points {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+  }
+  .block-trap {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    font-size: 0.87rem;
+  }
+  .block-title {
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .block-plain .block-title { color: #0369a1; }
+  .block-mnemonic .block-title { color: #b45309; }
+  .block-points .block-title { color: #1e293b; }
+  .block-trap .block-title { color: #b91c1c; }
+
+  .block-points ul {
+    padding-left: 18px;
+    margin-top: 4px;
+  }
+  .block-points li {
+    margin-bottom: 4px;
+  }
+
+  /* Cloze blank */
+  .cloze {
+    display: inline-block;
+    padding: 0 5px;
+    margin: 0 1px;
+    border-radius: 5px;
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 2px solid #93c5fd;
+    transition: all 0.15s;
+  }
+  .cloze.hidden {
+    background: #cbd5e1;
+    color: transparent;
+    border-bottom-color: #64748b;
+    user-select: none;
+    position: relative;
+  }
+  .cloze.hidden:hover {
+    background: #94a3b8;
+  }
+  .cloze.hidden::after {
+    content: "点击看";
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 600;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+
+  .card-footer {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .status-btn {
+    font-size: 0.76rem;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .status-btn.active-new { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
+  .status-btn.active-fuzzy { background: var(--warn-soft); color: #b45309; border-color: #f59e0b; }
+  .status-btn.active-mastered { background: var(--ok-soft); color: #15803d; border-color: #22c55e; }
+
+  /* 6-Day Plan Grid */
+  .plan-intro {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    font-size: 0.9rem;
+  }
+  .formula-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .formula-pill {
+    background: var(--primary-soft);
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .day-num {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+  .day-time {
+    font-size: 0.76rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .day-theme {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .day-steps {
+    font-size: 0.84rem;
+    color: #334155;
+    padding-left: 16px;
+  }
+  .day-steps li { margin-bottom: 4px; }
+  .day-progress {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* Calc Trainer */
+  .calc-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .calc-formula {
+    background: var(--purple-soft);
+    border: 1px solid #ddd6fe;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 0.92rem;
+  }
+  .calc-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #fafcff;
+  }
+  .calc-q { font-weight: 600; font-size: 0.93rem; margin-bottom: 8px; }
+  .calc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .calc-controls input {
+    width: 110px;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .calc-feedback {
+    margin-top: 8px;
+    font-size: 0.86rem;
+    padding: 7px 10px;
+    border-radius: 8px;
+    display: none;
+  }
+  .calc-feedback.ok { display: block; background: var(--ok-soft); color: #166534; border: 1px solid #bbf7d0; }
+  .calc-feedback.err { display: block; background: var(--core-soft); color: #991b1b; border: 1px solid #fecaca; }
+
+  /* Methods & Compare Table */
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .method-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .method-card h3 { font-size: 0.98rem; color: #1e3a8a; margin-bottom: 6px; }
+  .method-card p { font-size: 0.87rem; color: #334155; }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+    margin-bottom: 14px;
+  }
+  .table-wrap h3 { font-size: 0.98rem; margin-bottom: 8px; color: #0f172a; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    min-width: 560px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+
+  /* Random Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.52);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 660px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .modal-close {
+    border: none;
+    background: #f1f5f9;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div>
+        <h1>马原期末 6 天冲刺 85+ · 互动背诵卡片</h1>
+        <div class="subtitle">每天 1–1.5 小时 · 零基础白话秒懂 · 5页核心必背 + 12页冲刺补充（全去重）</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>总体背诵进度</span>
+          <span id="overallText">0 / 0（核心 0/0）</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="overallBar"></div></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="plan">📅 6天计划</button>
+      <button class="tab-btn" data-tab="cards">🗂️ 背诵卡片</button>
+      <button class="tab-btn" data-tab="calc">🧮 计算题特训</button>
+      <button class="tab-btn" data-tab="methods">💡 速记技巧 & 易混对比</button>
+      <a class="tab-btn" href="mayuan_rpg.html" style="text-decoration:none; border-color:#f8c84c; background:rgba(248,200,76,0.22); color:#fef3c7;">⚔️ 像素 RPG 版</a>
+      <a class="tab-btn" href="mayuan_arknights.html" style="text-decoration:none; border-color:#f5b800; background:rgba(18,20,26,0.85); color:#f5b800;">🎯 明日方舟风版</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: 6-DAY PLAN -->
+  <section id="tab-plan" class="panel active">
+    <div class="plan-intro">
+      <strong>每天 1–1.5 小时怎么用才最划算？（零基础冲 85+ 铁律）</strong>
+      <div class="formula-strip">
+        <div class="formula-pill">① 10分钟：看「零基础白话」搞懂逻辑</div>
+        <div class="formula-pill">② 35分钟：背「口诀 + 关键词」大声念</div>
+        <div class="formula-pill">③ 25分钟：点「全部遮挡」主动抽背</div>
+        <div class="formula-pill">④ 10分钟：勾选进度 + 回看昨日模糊卡</div>
+      </div>
+      <p style="margin-top:8px; color:var(--muted); font-size:0.84rem;">
+        策略：前 4 天拿下全部 <strong>5页核心必背（12组/原清单14条）+ 计算题</strong> 并穿插高频补充点；第 5 天集中补齐 12 页选择/简答补充点；第 6 天全盘遮挡抽背 + 易混对比 + 模考练手。
+      </p>
+    </div>
+    <div class="plan-grid" id="planGrid"></div>
+  </section>
+
+  <!-- TAB 2: STUDY CARDS -->
+  <section id="tab-cards" class="panel">
+    <div class="toolbar">
+      <div class="filter-row">
+        <span class="filter-label">按天</span>
+        <button class="chip active" data-filter-day="all">全部</button>
+        <button class="chip" data-filter-day="1">Day 1</button>
+        <button class="chip" data-filter-day="2">Day 2</button>
+        <button class="chip" data-filter-day="3">Day 3</button>
+        <button class="chip" data-filter-day="4">Day 4</button>
+        <button class="chip" data-filter-day="5">Day 5</button>
+        <button class="chip" data-filter-day="6">Day 6 复盘</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">筛选</span>
+        <button class="chip active" data-filter-prio="all">全部资料</button>
+        <button class="chip" data-filter-prio="core">🔥 核心必背 (5页版)</button>
+        <button class="chip" data-filter-prio="supp">⭐ 冲刺补充 (12页版)</button>
+        <span class="filter-label" style="margin-left:8px;">状态</span>
+        <button class="chip active" data-filter-status="all">全部</button>
+        <button class="chip" data-filter-status="unmastered">未掌握/模糊</button>
+        <button class="chip" data-filter-status="fuzzy">仅模糊</button>
+        <button class="chip" data-filter-status="mastered">已背熟</button>
+      </div>
+      <div class="search-actions">
+        <input id="searchInput" class="search-input" type="text" placeholder="搜索知识点、口诀或关键词（如：剩余价值、矛盾、群众）..." />
+        <div class="action-group">
+          <button class="btn" id="btnHideAll">🙈 全部遮挡</button>
+          <button class="btn" id="btnShowAll">👁️ 全部显示</button>
+          <button class="btn" id="btnExpandAll">展开全部</button>
+          <button class="btn" id="btnCollapseAll">收起全部</button>
+          <button class="btn btn-primary" id="btnRandom">🎲 随机抽背</button>
+          <button class="btn btn-danger-ghost" id="btnReset">重置进度</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-line">
+      <span id="filterStats">显示 0 张卡片</span>
+      <span>💡 小技巧：蓝色高亮词点击可单独遮挡/显示，也可以一键「全部遮挡」练填空背诵</span>
+    </div>
+    <div class="card-list" id="cardList"></div>
+  </section>
+
+  <!-- TAB 3: CALC TRAINER -->
+  <section id="tab-calc" class="panel">
+    <div class="calc-box">
+      <h2 style="font-size:1.1rem; margin-bottom:10px; color:#4c1d95;">剩余价值率（m'）计算题稳拿满分特训</h2>
+      <div class="calc-formula">
+        <div><strong>核心公式：</strong> <code>m' = m / v = 剩余劳动时间 / 必要劳动时间</code>（表示资本家对工人的<strong>剥削程度</strong>）</div>
+        <div style="margin-top:4px;"><strong>反求公式：</strong> <code>m = m' × v</code> &nbsp;|&nbsp; <code>v = m / m'</code></div>
+        <div style="margin-top:4px; color:#b91c1c;"><strong>头号易错陷阱：</strong>分母是可变资本 <strong>v</strong>，绝对不是全部资本 <strong>c + v</strong>（<code>m / (c+v)</code> 是利润率，不是剩余价值率！题目给 c 常常是干扰项）。</div>
+      </div>
+      <div id="calcList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: METHODS & COMPARE -->
+  <section id="tab-methods" class="panel">
+    <div class="method-grid">
+      <div class="method-card">
+        <h3>1. 「白话画面法」破零基础</h3>
+        <p>千万别死背书面长句！先用生活例子想通（例如：<strong>c=机器原料只搬家不长肉，v=雇工人干活才会长出剩余价值m</strong>），懂了关系，关键词自己会往外蹦。</p>
+      </div>
+      <div class="method-card">
+        <h3>2. 「主干词压缩法」省 70% 力气</h3>
+        <p>阅卷老师按<strong>黑体关键词</strong>给分。背每条时只盯 2–4 个核心词，用自己的话串成通顺句子就能拿满 85%–95% 的分。例如：文化三作用只背 <strong>「思、精、凝」</strong>。</p>
+      </div>
+      <div class="method-card">
+        <h3>3. 「遮挡主动回忆」效率翻 3 倍</h3>
+        <p>盯着看 5 遍，不如遮住关键词硬想 1 遍！每张卡点「全部遮挡」，想不起来再点开看，卡住的地方标「模糊」，第二天先复习模糊卡。</p>
+      </div>
+      <div class="method-card">
+        <h3>4. 「论述题万能三步模板」</h3>
+        <p>① <strong>亮原理+定义</strong>（先把核心概念准确默写出来）<br>② <strong>拆辩证关系/分点展开</strong>（①②③条理清晰，加粗关键词）<br>③ <strong>落方法论+扣材料</strong>（"因此我们要……/在现实中表现为……"）</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <h3>高频易混概念对照表（选择题防丢分必看）</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%;">易混组合</th>
+            <th style="width:40%;">前者关键特征</th>
+            <th style="width:40%;">后者关键特征</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>具体劳动 vs 抽象劳动</strong></td>
+            <td>具体形式的劳动 → 创造商品的<strong>使用价值</strong></td>
+            <td>无差别的一般人类劳动 → 形成商品的<strong>价值</strong>（同一劳动的两面）</td>
+          </tr>
+          <tr>
+            <td><strong>不变资本(c) vs 可变资本(v)</strong></td>
+            <td>生产资料形式 → 只<strong>转移价值、不增殖</strong></td>
+            <td>劳动力形式 → <strong>创造剩余价值、发生增殖</strong></td>
+          </tr>
+          <tr>
+            <td><strong>剩余价值率 vs 利润率</strong></td>
+            <td><code>m' = m / v</code>（分母是可变资本 v，反映剥削程度）</td>
+            <td><code>p' = m / (c+v)</code>（分母是全部预付资本，考试常拿来坑你）</td>
+          </tr>
+          <tr>
+            <td><strong>绝对剩余价值 vs 相对剩余价值</strong></td>
+            <td>必要劳动时间不变，<strong>延长工作日</strong>或提高劳动强度</td>
+            <td>工作日长度不变，<strong>缩短必要劳动时间</strong>（靠提高社会劳动生产率）</td>
+          </tr>
+          <tr>
+            <td><strong>激变论 vs 庸俗进化论</strong></td>
+            <td>只承认<strong>质变</strong>，否认量变</td>
+            <td>只承认<strong>量变</strong>，否认质变</td>
+          </tr>
+          <tr>
+            <td><strong>一点论 vs 均衡论</strong></td>
+            <td>只看主要矛盾，忽视次要矛盾（片面）</td>
+            <td>主次矛盾平均用力，分不清重点（折中）</td>
+          </tr>
+          <tr>
+            <td><strong>社会基本矛盾 vs 阶级斗争</strong></td>
+            <td>社会发展的<strong>根本动力</strong>（生产力与生产关系、经济基础与上层建筑）</td>
+            <td>阶级社会发展的<strong>直接动力</strong></td>
+          </tr>
+          <tr>
+            <td><strong>唯物史观 vs 唯心史观</strong></td>
+            <td>社会存在决定社会意识，<strong>人民群众是历史主体</strong></td>
+            <td>社会意识决定社会存在，英雄创造历史（英雄史观）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Random Self-Test Modal -->
+<div class="modal-backdrop" id="randomModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>🎲 随机抽背（遮挡关键词自测）</strong>
+      <button class="modal-close" id="closeModal">✕</button>
+    </div>
+    <div id="randomModalBody"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button class="btn" id="modalReveal">👁️ 显示本题答案</button>
+      <button class="btn btn-primary" id="modalNext">下一题 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAY_PLAN = [
+  {
+    day: 1,
+    title: "第一章 · 矛盾与量变质变（最重核心）",
+    time: "约 80 分钟",
+    steps: [
+      "主攻 5页核心必背前 5 条：矛普特、主次矛盾、量变质变、矛盾方法论、量变质变方法论",
+      "用「白话理解」搞懂共性/个性、两点论/重点论、激变论/庸俗进化论",
+      "遮挡抽背 1 遍，确保能完整口述大题骨架"
+    ]
+  },
+  {
+    day: 2,
+    title: "第三章 · 科技、文化、人民与个人",
+    time: "约 75 分钟",
+    steps: [
+      "复盘 Day 1 标记为「模糊」的卡片（10分钟）",
+      "主攻 5页核心必背 4 条：科学技术、文化三作用、人民群众、个人作用",
+      "顺手记 12页补充：群众观点四条 + 群众路线（和大题高度连贯）"
+    ]
+  },
+  {
+    day: 3,
+    title: "第四章 · 政治经济学 + 计算题通关",
+    time: "约 85 分钟",
+    steps: [
+      "复盘 Day 2 模糊卡（10分钟）",
+      "主攻 5页核心必背 3 条：劳动二重性、剩余价值与 c/v、m'=m/v 公式",
+      "切换到「计算题特训」Tab，把 4 道练习题全算对，杜绝 c+v 陷阱"
+    ]
+  },
+  {
+    day: 4,
+    title: "导论 + 第一章补充（选择/简答高频）",
+    time: "约 75 分钟",
+    steps: [
+      "快速回测 5页核心 12 张卡（重点盯模糊卡，15分钟）",
+      "补齐 12页版：马原定义、三来源、四特征、当代价值、哲学基本问题、意识能动作用、AI与意识、联系三特点、六大思维能力"
+    ]
+  },
+  {
+    day: 5,
+    title: "第二、三、四章补充（冲 85+ 关键拼图）",
+    time: "约 80 分钟",
+    steps: [
+      "补齐 12页版第二章：实践三特征、实践决定认识四方面、真理绝对/相对性、检验真理唯一标准、价值四特性、党的思想路线",
+      "补齐第三、四章补充：社会意识相对独立性、社会基本矛盾、价值规律正负作用、劳动价值论意义、绝对/相对剩余价值、资本主义基本矛盾"
+    ]
+  },
+  {
+    day: 6,
+    title: "考前全盘抽背 + 易混对比总清零",
+    time: "约 70 分钟",
+    steps: [
+      "卡片筛选「未掌握/模糊」全部清零，点「全部遮挡」练口述",
+      "用「随机抽背」连续自测 10 题（模拟考场突然出题）",
+      "过一遍「易混对比表」+ 再算 2 道剩余价值率，安心上考场！"
+    ]
+  }
+];
+
+// Cloze syntax helper: {{keyword}} turns into clickable blur span
+const CARDS = [
+  // ============== DAY 1: 核心必背（5页版 1-5） ==============
+  {
+    id: "c1", day: 1, priority: "core", types: ["简答", "论述", "选择"], page: "教材 p.45-46｜原清单01",
+    title: "矛盾的普遍性与特殊性及其辩证关系",
+    plain: "就像「水果」（普遍性/共性）和「苹果、香蕉」（特殊性/个性）。世界上没有脱离苹果、香蕉的抽象水果，但每个苹果里都包含水果的共同特征；不同场合下还能互相转换（比如「苹果」对「红富士」又是共性）。",
+    mnemonic: "普=无处无时；特=不同/阶段/方面；关系=共寓个、个含共、可转化；精髓→具体问题具体分析",
+    points: [
+      "普遍性：矛盾{{无处不在、无时不有}}。",
+      "特殊性：①{{不同事物}}的矛盾各有其特点；②同一事物的矛盾在{{不同发展过程和阶段}}各有不同特点；③诸多矛盾及每一矛盾的{{不同方面}}各有不同的性质、地位和作用。",
+      "辩证关系：二者是{{共性与个性、一般与个别}}的关系。{{共性寓于个性之中，个性中包含着共性}}，在一定条件下{{相互转化}}。",
+      "精髓与方法论：矛盾的共性个性、绝对相对的道理，是关于事物矛盾问题的{{精髓}}。方法论：{{具体问题具体分析}}。"
+    ],
+    trap: "选择题高频坑：别写反！是「共性寓于个性之中」，不是「个性寓于共性之中」。"
+  },
+  {
+    id: "c2", day: 1, priority: "core", types: ["简答", "论述", "选择"], page: "教材 p.46｜原清单02-04",
+    title: "主要矛盾与次要矛盾及其辩证关系",
+    plain: "期末复习时，考得最重的主科是「主要矛盾」，它决定你能不能过；副科是「次要矛盾」。但二者会互相影响，等主科复习完，副科没复习就可能变成新的主要矛盾。",
+    mnemonic: "主=支配/决定；次=从属/次要；关系=相互影响、相互作用、一定条件下相互转化",
+    points: [
+      "主要矛盾：矛盾体系中处于{{支配地位}}、对事物发展起{{决定作用}}的矛盾。",
+      "次要矛盾：矛盾体系中处于{{从属地位}}、起{{次要作用}}的矛盾。",
+      "辩证关系：二者{{相互影响、相互作用}}，并在一定条件下{{相互转化}}。"
+    ],
+    trap: "原清单特别提示「倒数第二段 p.46」，论述题考到时一定要把「相互影响、相互作用、一定条件下相互转化」写全。"
+  },
+  {
+    id: "c3", day: 1, priority: "core", types: ["简答", "论述", "选择"], page: "教材 p.48-49｜原清单13",
+    title: "量变质变的内涵及辩证关系",
+    plain: "烧水时 1℃ 升到 99℃ 是「量变」（温度慢慢变，但还是液态水）；100℃ 是「度」的关口；水变成水蒸气是「质变」（根本性质变了），然后水蒸气还能继续升温（新的量变）。",
+    mnemonic: "质=内在规定；量=数量；度=稳定界限｜关系：①必要准备/必然结果 ②开辟道路 ③相互渗透",
+    points: [
+      "质：一事物区别于其他事物的{{内在规定性}}。量：可以用{{数量}}表示的规定性。度：保持事物质的{{稳定性}}的数量界限。",
+      "量变：数量的增减和场所的变更，是不显著的、渐进性的变化（{{连续性}}）。质变：事物根本性质的变化，是由一种质态向另一种质态的{{飞跃}}（{{间断性}}）。",
+      "辩证关系①：量变是质变的{{必要准备}}，质变是量变的{{必然结果}}；",
+      "辩证关系②：质变为新的量变{{开辟道路}}；",
+      "辩证关系③：二者{{相互渗透}}：总的量变中有部分质变，质变中有量的扩张。"
+    ]
+  },
+  {
+    id: "c4", day: 1, priority: "core", types: ["简答", "论述", "选择"], page: "教材 p.47-48｜原清单14",
+    title: "矛盾问题的方法论（具体问题具体分析 + 两点论重点论）",
+    plain: "看病不能千篇一律开同一副药，这就是具体问题具体分析；做事既要抓重点（主要矛盾），又不能不管其他方面（次要矛盾），既不偏执也不平均用力。",
+    mnemonic: "具体分析=活的灵魂；两点论=既主又次；重点论=着重把握主；反对一点论、均衡论",
+    points: [
+      "{{具体问题具体分析}}：在普遍性原理指导下具体分析矛盾的特殊性，是{{马克思主义活的灵魂}}的一个重要方面。",
+      "坚持“两点论”和“重点论”的统一：①“两点论”：既看到{{主要矛盾和矛盾的主要方面}}，又看到{{次要矛盾和矛盾的次要方面}}；",
+      "②“重点论”：着重把握{{主要矛盾和矛盾的主要方面}}；",
+      "③反对{{一点论}}和{{均衡论}}。"
+    ],
+    trap: "写论述题时，只要材料提到「抓主要问题同时兼顾其他」，立刻把这套两点论+重点论搬出来！"
+  },
+  {
+    id: "c5", day: 1, priority: "core", types: ["简答", "选择"], page: "教材 p.50｜原清单14",
+    title: "量变质变规律的方法论",
+    plain: "做事把握分寸别做过头（适度），平时每天背一点（量变积累），机会来了果断冲刺（促成飞跃）。",
+    mnemonic: "适度、积累、促飞跃｜反对：激变论（只质）、庸俗进化论（只量）",
+    points: [
+      "①把握{{适度原则}}（防止过犹不及）；",
+      "②重视{{量的积累}}（从小事做起、防微杜渐）；",
+      "③抓住时机，{{促成飞跃}}。",
+      "反对错误倾向：只承认质变否认量变是“{{激变论}}”，只承认量变否认质变是“{{庸俗进化论}}”。"
+    ]
+  },
+
+  // ============== DAY 2: 核心必背（5页版 6-9）+ 群众路线补充 ==============
+  {
+    id: "c6", day: 2, priority: "core", types: ["简答", "论述", "选择"], page: "教材 p.166-167｜原清单05",
+    title: "科学技术在社会发展中的作用",
+    plain: "智能手机和 AI 改变了我们怎么干活（生产方式）、怎么生活（生活方式）、怎么思考（思维方式），但它也像菜刀/双刃剑，用好了造福，用不好带来危机。",
+    mnemonic: "先进生产力标志 → 变三方式（生产/生活/思维） → 双刃剑（造福/消极）",
+    points: [
+      "科学技术是{{先进生产力}}的重要标志，是推动社会文明进步的重要力量。",
+      "每一次科技革命都不同程度地引起{{生产方式、生活方式和思维方式}}的深刻变化和社会的巨大进步。",
+      "科学技术像一把{{双刃剑}}：既能{{造福人类}}，也可能在一定条件下带来{{消极后果}}。",
+      "（12页补充 p.167-168）科技进步可能实现社会经济的{{跨越式发展}}；正确运用科技首要的是{{合理的社会制度}}保障其为人类造福。"
+    ]
+  },
+  {
+    id: "c7", day: 2, priority: "core", types: ["简答", "论述"], page: "教材 p.167-168｜原清单06-07",
+    title: "文化在社会发展中的作用",
+    plain: "一个社会往前走，文化管三件事：指明往哪走（思想指引）、给干劲（精神动力）、把大家拧成一股绳（凝聚力量）。",
+    mnemonic: "文化三作用：「思、精、凝」→ 思想指引、精神动力、凝聚力量",
+    points: [
+      "①文化为社会发展提供{{思想指引}}（影响社会发展的方向）；",
+      "②文化为社会发展提供{{精神动力}}（民族复兴需要精神力量）；",
+      "③文化为社会发展提供{{凝聚力量}}（文化的核心是{{价值观}}，能凝聚社会共识、增进价值认同）。"
+    ]
+  },
+  {
+    id: "c8", day: 2, priority: "core", types: ["简答", "论述"], page: "教材 p.174-175｜原清单12",
+    title: "人民群众在历史中的作用",
+    plain: "历史不是几个皇帝推着走的，而是千千万万普通人吃穿住行（物质）、创造思想艺术（精神）、推动改朝换代（变革）做出来的。",
+    mnemonic: "人民=历史主体 = 物质财富 + 精神财富 + 社会变革决定力量",
+    points: [
+      "人民群众是{{社会历史的主体}}，是历史的创造者：",
+      "①{{社会物质财富}}的创造者；",
+      "②{{社会精神财富}}的创造者；",
+      "③{{社会变革}}的决定力量。"
+    ]
+  },
+  {
+    id: "c9", day: 2, priority: "core", types: ["简答", "论述", "选择"], page: "教材 p.178-181｜原清单08",
+    title: "个人（历史人物）在社会历史中的作用",
+    plain: "牛顿、拿破仑确实影响很大，但不能决定历史大方向（客观规律才决定）。评价他们不能拿今天的标准瞎骂，要放回当时的历史背景和阶级立场去看。",
+    mnemonic: "起重大影响、不能决定趋势｜时势造英雄=必然+偶然｜评价=历史分析+阶级分析",
+    points: [
+      "历史人物对历史发展起{{重大影响}}，但{{不能决定}}历史发展的基本趋势，要受{{社会发展客观规律}}的制约。",
+      "时势造英雄：历史人物的出现是{{必然性与偶然性的统一}}。",
+      "评价历史人物的科学方法：{{历史分析方法}} + {{阶级分析方法}}。"
+    ],
+    trap: "选择题坑：如果选项说「杰出人物决定历史发展方向」直接判错！是「重大影响」，不是「决定」。"
+  },
+  {
+    id: "s_mass", day: 2, priority: "supp", types: ["简答", "选择"], page: "12页版 p.176-177",
+    title: "马克思主义群众观点与群众路线",
+    plain: "既然人民创造了历史，那党做事就要相信群众、服务群众、向群众负责、向群众学习；方法上就是「为了、依靠、从…来、到…去」。",
+    mnemonic: "观点=信/服/负/学；路线=为了、依靠、从…来、到…去（党的生命线）",
+    points: [
+      "马克思主义群众观点四条：①坚信人民群众{{自己解放自己}}；②{{全心全意为人民服务}}；③{{一切向人民群众负责}}；④{{虚心向人民群众学习}}。",
+      "群众路线（党的{{生命线和根本工作路线}}）：{{一切为了群众，一切依靠群众，从群众中来，到群众中去}}。"
+    ]
+  },
+
+  // ============== DAY 3: 核心必背（5页版 10-12） ==============
+  {
+    id: "c10", day: 3, priority: "core", types: ["简答", "选择"], page: "教材 p.189｜原清单09",
+    title: "劳动的二重性：具体劳动与抽象劳动",
+    plain: "木匠做桌子：锯木头、刷漆这些「具体手法」做出能用的桌子（使用价值）；他消耗的体力脑力（无差别人类劳动）则凝结成桌子的价钱（价值）。这其实是同一次干活的两个角度！",
+    mnemonic: "具体→使用价值；抽象→价值｜同一劳动两方面｜政治经济学枢纽",
+    points: [
+      "具体劳动：生产一定使用价值的具体形式的劳动，创造商品的{{使用价值}}。",
+      "抽象劳动：{{无差别的一般人类劳动}}，形成商品的{{价值}}。",
+      "二者是{{同一劳动的两个方面}}，不是两种劳动、也不是两次劳动。",
+      "劳动二重性理论是理解马克思主义政治经济学的{{枢纽}}。"
+    ],
+    trap: "选择题坑：看到「劳动二重性是理解马政经的枢纽」必选；看到「具体劳动和抽象劳动是两次劳动」必错！"
+  },
+  {
+    id: "c11", day: 3, priority: "core", types: ["简答", "论述", "选择"], page: "教材 p.212｜原清单10",
+    title: "剩余价值、不变资本(c)与可变资本(v)（内涵及意义）",
+    plain: "老板开奶茶店：买机器、原料（c）只是把成本算进奶茶里，不会自己生钱；雇工人（v）摇奶茶，工人创造的新钱远超发他的工资，多出来的被老板白拿的部分就是剩余价值（m）。",
+    mnemonic: "c=生产资料只转移不增殖；v=劳动力创造m发生增殖｜意义：揭示源泉剥削、确定剥削程度",
+    points: [
+      "剩余价值(m)：雇佣工人创造的、被资本家无偿占有的{{超过劳动力价值}}的价值，体现资本家对工人的{{剥削关系}}。",
+      "不变资本(c)：以{{生产资料}}形式存在的资本，生产中只{{转移价值、不增殖}}。",
+      "可变资本(v)：以{{劳动力}}形式存在的资本，生产中{{创造剩余价值、发生增殖}}。",
+      "划分意义：①进一步揭示了{{剩余价值的源泉和剥削实质}}（剩余价值由可变资本产生，不是全部资本）；②为{{确定剥削程度}}提供了科学依据。"
+    ]
+  },
+  {
+    id: "c12", day: 3, priority: "core", types: ["计算", "选择"], page: "教材 p.213｜原清单11",
+    title: "剩余价值率的计算（必考计算题）",
+    plain: "记住：剥削率只看工人身上榨了多少油水（m ÷ v），别把机器原料钱（c）加进分母！",
+    mnemonic: "m' = m / v = 剩余劳动时间 / 必要劳动时间｜反求 m = m' × v",
+    points: [
+      "公式：{{m' = m / v}} = {{剩余劳动时间 / 必要劳动时间}}，表示资本家对工人的{{剥削程度}}。",
+      "例题：c = 80万，v = 20万，m = 20万 → m' = 20 / 20 = {{100%}}；反求 m = {{m' × v}}。",
+      "易错提醒：分母是可变资本 {{v}}，不是 c + v（那是利润率）。"
+    ],
+    trap: "去顶部「🧮 计算题特训」Tab 做完 4 道题，保证考试白拿满分！"
+  },
+
+  // ============== DAY 4: 导论 + 第一章补充（12页版） ==============
+  {
+    id: "s_intro1", day: 4, priority: "supp", types: ["简答", "选择"], page: "12页版 p.2-5",
+    title: "马克思主义的定义、组成部分与直接理论来源",
+    plain: "记住「1个科学体系 + 3个关于 + 3个组成 + 3个来源」，选择题和导论简答题都能通吃。",
+    mnemonic: "3组成：马哲/马政经/科社｜3来源：德古哲/英古政经/英法空社",
+    points: [
+      "定义：马克思、恩格斯创立并为后继者不断发展的{{科学理论体系}}，是关于自然、社会和人类思维发展一般规律的学说，是关于社会主义必然代替资本主义、最终实现共产主义的学说，是关于无产阶级解放、全人类解放和每个人自由而全面发展的学说，是{{指导思想}}和{{行动指南}}。",
+      "三个基本组成部分：{{马克思主义哲学、马克思主义政治经济学、科学社会主义}}。",
+      "三个直接理论来源：{{德国古典哲学、英国古典政治经济学、英法空想社会主义}}。"
+    ]
+  },
+  {
+    id: "s_intro2", day: 4, priority: "supp", types: ["选择", "简答"], page: "12页版 p.14, 17-20",
+    title: "马克思主义的鲜明特征与当代价值",
+    plain: "四个特征就是马原的「人设」；当代价值三点就是「看世界、指中国、引人类」。",
+    mnemonic: "4特征：科、人、实、发｜3价值：认识工具 → 行动指南 → 科学真理",
+    points: [
+      "四个鲜明特征：{{科学性、人民性、实践性、发展性}}。",
+      "当代价值三点：①观察当代世界变化的{{认识工具}}；②指引当代中国发展的{{行动指南}}；③引领人类社会进步的{{科学真理}}。"
+    ]
+  },
+  {
+    id: "s_ch1_1", day: 4, priority: "supp", types: ["选择", "简答"], page: "12页版 p.26-33",
+    title: "哲学基本问题 + 物质、时空与意识",
+    plain: "哲学核心就吵两件事：谁先有谁（物质还是意识）？我们能不能彻底认识世界（可知论还是不可知论）？",
+    mnemonic: "基本问题：本原+同一性｜物质根本属性=运动｜意识决定因素=社会实践(劳动)",
+    points: [
+      "哲学基本问题两方面：①存在和思维、物质和意识{{谁为本原}}的问题；②存在和思维、物质和意识{{是否具有同一性}}的问题（区分{{可知论与不可知论}}）。",
+      "物质的根本属性是{{运动}}；时间和空间是运动着的物质的{{基本存在形式}}。",
+      "意识的本质：是{{人脑的机能和属性}}，是{{客观世界的主观映象}}。",
+      "意识产生发展的决定性因素：{{社会实践，特别是劳动}}。"
+    ]
+  },
+  {
+    id: "s_ch1_2", day: 4, priority: "supp", types: ["简答", "论述", "选择"], page: "12页版 p.34-37",
+    title: "物质与意识辩证关系、能动作用四表现、AI与人的意识",
+    plain: "物质决定意识，但意识能反过来指导你做事（有目的、有创意、能改造世界、能调节情绪身体）。AI 再聪明也没有人类的情感和意志。",
+    mnemonic: "能动4表现：目的计划 / 创造 / 指导实践 / 调控行为生理｜AI无情感意志",
+    points: [
+      "辩证关系：{{物质决定意识，意识对物质具有反作用}}；尊重客观规律性与发挥主观能动性是{{辩证统一}}的。",
+      "意识能动作用四个表现：①具有{{目的性和计划性}}；②具有{{创造性}}；③具有{{指导实践改造客观世界}}的作用；④具有{{调控人的行为和生理活动}}的作用。",
+      "人工智能：是人的意识能动性的一种{{特殊表现}}，是人的本质力量的{{对象化、现实化}}；区别：人类意识是{{知情意的统一体}}。"
+    ]
+  },
+  {
+    id: "s_ch1_3", day: 4, priority: "supp", types: ["选择", "简答"], page: "12页版 p.41, 44, 60-67",
+    title: "联系特点、对立统一地位与矛盾同一性/斗争性、六大思维能力",
+    plain: "联系和发展是辩证法的总招牌；对立统一是它的核心心脏；六大思维能力口诀背 6 个字就能全写出！",
+    mnemonic: "联系3点：客/普/多｜6思维：辩、历、系、战、底、创",
+    points: [
+      "联系和发展的观点是唯物辩证法的{{总观点、总特征}}。联系三个特点：{{客观性、普遍性、多样性}}。",
+      "{{对立统一规律}}是唯物辩证法的实质和核心。",
+      "矛盾同一性两层含义：①矛盾着的对立面{{相互依存}}，互为存在前提；②{{相互贯通}}，在一定条件下可以相互转化。斗争性：矛盾的对立面{{相互排斥、相互分离}}的性质和趋势。",
+      "六大思维能力：{{辩证、历史、系统、战略、底线、创新}}思维能力。"
+    ]
+  },
+
+  // ============== DAY 5: 第二、三、四章补充（12页版） ==============
+  {
+    id: "s_ch2_1", day: 5, priority: "supp", types: ["简答", "选择"], page: "12页版 p.75-81",
+    title: "实践的三个基本特征 + 实践对认识的决定作用",
+    plain: "实践就是「动手改造世界」。它对认识的作用顺着逻辑记：想法从它来（来源）、推着想法进步（动力）、想法为了用（目的）、对不对它说了算（检验标准）。",
+    mnemonic: "3特征：客、自、社｜4决定作用：来源、动力、目的、唯一标准",
+    points: [
+      "实践三个基本特征：{{客观实在性、自觉能动性、社会历史性}}。",
+      "实践对认识的决定作用四方面：①实践是认识的{{来源}}；②实践是认识发展的{{动力}}；③实践是认识的{{目的}}；④实践是{{检验认识真理性的唯一标准}}。"
+    ]
+  },
+  {
+    id: "s_ch2_2", day: 5, priority: "supp", types: ["简答", "选择"], page: "12页版 p.96-97, 104, 118",
+    title: "真理的绝对性与相对性、检验标准原因、价值特性与思想路线",
+    plain: "任何真理都既有绝对正确的一面（含绝对性颗粒），又受时代限制（相对性）。实践之所以能验真理，是因为真理要「主客观符合」，而实践能把想法变成现实（直接现实性）。",
+    mnemonic: "绝对+相对=相互依存、相互包含｜实践=直接现实性｜价值4性：主/客/多/社",
+    points: [
+      "真理绝对性与相对性辩证统一：①{{相互依存}}；②任何真理都既是绝对的，又是相对的；③{{相互包含}}：绝对之中有相对，相对之中有绝对（绝对性颗粒）。",
+      "实践是检验真理唯一标准的原因：①从真理本性看，真理在于{{主观和客观相符合}}；②从实践特点看，实践具有{{直接现实性}}。",
+      "价值四个基本特性：{{主体性、客观性、多维性、社会历史性}}。",
+      "党的思想路线：{{一切从实际出发，理论联系实际，实事求是}}，在实践中检验和发展真理。"
+    ]
+  },
+  {
+    id: "s_ch3_1", day: 5, priority: "supp", types: ["简答", "选择"], page: "12页版 p.131-134, 154-159",
+    title: "唯物/唯心史观、社会意识相对独立性、社会基本矛盾",
+    plain: "社会观念（社会意识）不完全跟着经济走：有时超前有时滞后（不完全同步）、会继承老传统（历史继承性），最关键的是它能反过来推动或阻碍社会（能动反作用）。",
+    mnemonic: "独立性3表现：不同步/不平衡、继承性、能动反作用（突出）｜2对基本矛盾",
+    points: [
+      "唯物史观：{{社会存在决定社会意识}}，人民群众是历史主体；唯心史观：社会意识决定社会存在，英雄创造历史。",
+      "社会意识相对独立性三个表现：①与社会存在发展具有{{不完全同步性和不平衡性}}；②内部各种形式相互影响且各有{{历史继承性}}；③对社会存在具有{{能动的反作用}}（突出表现）。",
+      "人类社会基本矛盾：{{生产力与生产关系}}的矛盾、{{经济基础与上层建筑}}的矛盾（社会发展的{{根本动力}}；生产力是最终决定力量）。阶级斗争是阶级社会发展的{{直接动力}}。"
+    ]
+  },
+  {
+    id: "s_ch4_1", day: 5, priority: "supp", types: ["简答", "选择"], page: "12页版 p.192-193, 197-198",
+    title: "价值规律的内容、正负作用与劳动价值论意义",
+    plain: "东西卖多少钱由「社会平均需要多少时间造出来」决定，等价交换。好处是市场自动配资源、促创新、调收入；坏处是会浪费资源、阻碍技术进步、拉大贫富差距。",
+    mnemonic: "积极：调比例/刺生产力/调收入｜消极：浪费/阻碍/两极分化",
+    points: [
+      "价值规律内容：商品的价值量由生产商品的{{社会必要劳动时间}}决定，商品交换以价值量为基础，按照{{等价交换}}的原则进行。",
+      "三个积极作用：①自发调节{{生产资料和劳动力}}在各生产部门的分配比例；②自发刺激{{社会生产力}}的发展；③自发调节{{社会收入}}的分配。",
+      "三个消极后果：①导致{{社会资源浪费}}；②{{阻碍技术进步}}；③导致{{收入两极分化}}。",
+      "马克思劳动价值论意义：为{{剩余价值论}}奠定基础；揭示私有制下商品经济基本矛盾；对理解{{社会主义市场经济}}具有指导意义。"
+    ]
+  },
+  {
+    id: "s_ch4_2", day: 5, priority: "supp", types: ["选择", "简答"], page: "12页版 p.213-214, 225",
+    title: "绝对剩余价值 vs 相对剩余价值 + 资本主义基本矛盾",
+    plain: "老板多赚钱就两招：要么让你加班（延长工作日=绝对），要么让你用更快机器 2 小时干完原本 4 小时的活（缩短必要劳动时间=相对）。",
+    mnemonic: "绝对=加班/加强度；相对=缩短必要劳动时间｜基本矛盾=社会化 vs 私人占有",
+    points: [
+      "绝对剩余价值：在{{必要劳动时间不变}}的条件下，由于{{延长工作日长度或提高劳动强度}}而生产的剩余价值。",
+      "相对剩余价值：在{{工作日长度不变}}的条件下，通过{{缩短必要劳动时间}}而相对延长剩余劳动时间所生产的剩余价值。",
+      "资本主义基本矛盾：{{生产社会化和生产资料资本主义私人占有}}之间的矛盾。"
+    ]
+  }
+];
+
+const CALC_PROBLEMS = [
+  {
+    id: "q1",
+    text: "【基础例题】某工厂预付不变资本 c = 80 万元，可变资本 v = 20 万元，生产出剩余价值 m = 20 万元。求剩余价值率 m' 是多少？（%）",
+    answer: 100,
+    unit: "%",
+    explain: "m' = m / v = 20 / 20 = 1 = 100%。注意：c = 80 万是干扰项，不能放进分母！"
+  },
+  {
+    id: "q2",
+    text: "【典型考题】某资本家投资 c = 400 万元，v = 100 万元，工人一天创造的剩余价值 m = 150 万元。求剩余价值率 m'？（%）",
+    answer: 150,
+    unit: "%",
+    explain: "m' = m / v = 150 / 100 = 1.5 = 150%。如果错用 m/(c+v) 会算出 30%，那是利润率！"
+  },
+  {
+    id: "q3",
+    text: "【时间型】某工人工作日共 8 小时，其中必要劳动时间 4 小时，剩余劳动时间 4 小时。求剩余价值率 m'？（%）",
+    answer: 100,
+    unit: "%",
+    explain: "m' = 剩余劳动时间 / 必要劳动时间 = 4 / 4 = 100%。"
+  },
+  {
+    id: "q4",
+    text: "【反求 m】已知某企业可变资本 v = 50 万元，剩余价值率 m' = 120%，求该企业获得的剩余价值 m 是多少？（万元）",
+    answer: 60,
+    unit: "万元",
+    explain: "反求公式：m = m' × v = 120% × 50 = 60 万元。"
+  }
+];
+
+// State persistence
+const STORAGE_KEY = "mayuan_6day_state_v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+// state[cardId] = "new" | "fuzzy" | "mastered"
+
+function getStatus(id) {
+  return state[id] || "new";
+}
+function setStatus(id, st) {
+  state[id] = st;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateProgress();
+  renderPlan();
+  renderCards();
+}
+
+let filterDay = "all";
+let filterPrio = "all";
+let filterStatus = "all";
+let searchQuery = "";
+let openCards = new Set(["c1", "c2"]);
+let clozeHidden = false;
+
+function formatCloze(text, forceHidden) {
+  const cls = (forceHidden ?? clozeHidden) ? "cloze hidden" : "cloze";
+  return text.replace(/\{\{([^}]+)\}\}/g, `<span class="${cls}" title="点击切换显示/遮挡">$1</span>`);
+}
+
+function updateProgress() {
+  const total = CARDS.length;
+  const done = CARDS.filter(c => getStatus(c.id) === "mastered").length;
+  const coreTotal = CARDS.filter(c => c.priority === "core").length;
+  const coreDone = CARDS.filter(c => c.priority === "core" && getStatus(c.id) === "mastered").length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("overallText").textContent = `${done} / ${total}（核心 ${coreDone}/${coreTotal}）`;
+  document.getElementById("overallBar").style.width = `${pct}%`;
+}
+
+function renderPlan() {
+  const grid = document.getElementById("planGrid");
+  grid.innerHTML = DAY_PLAN.map(d => {
+    const dayCards = CARDS.filter(c => c.day === d.day);
+    const done = dayCards.filter(c => getStatus(c.id) === "mastered").length;
+    const label = d.day === 6 ? "全部模糊卡清零" : `今日进度：${done} / ${dayCards.length} 张`;
+    return `
+      <div class="day-card">
+        <div class="day-head">
+          <span class="day-num">Day ${d.day}</span>
+          <span class="day-time">⏱ ${d.time}</span>
+        </div>
+        <div class="day-theme">${d.title}</div>
+        <ul class="day-steps">
+          ${d.steps.map(s => `<li>${s}</li>`).join("")}
+        </ul>
+        <div class="day-progress">
+          <span>${label}</span>
+          <button class="btn btn-primary" onclick="jumpToDay(${d.day})">${d.day === 6 ? "看未掌握卡 →" : "去背今天卡片 →"}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.jumpToDay = function(day) {
+  // Switch to cards tab
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "cards"));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-cards"));
+
+  if (day === 6) {
+    filterDay = "all";
+    filterStatus = "unmastered";
+  } else {
+    filterDay = String(day);
+    filterStatus = "all";
+  }
+  syncFilterChips();
+  // Auto-open cards of that day
+  CARDS.filter(c => day === 6 ? getStatus(c.id) !== "mastered" : c.day === day).forEach(c => openCards.add(c.id));
+  renderCards();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+function syncFilterChips() {
+  document.querySelectorAll("[data-filter-day]").forEach(b => b.classList.toggle("active", b.dataset.filterDay === filterDay));
+  document.querySelectorAll("[data-filter-prio]").forEach(b => b.classList.toggle("active", b.dataset.filterPrio === filterPrio));
+  document.querySelectorAll("[data-filter-status]").forEach(b => b.classList.toggle("active", b.dataset.filterStatus === filterStatus));
+}
+
+function getFilteredCards() {
+  return CARDS.filter(c => {
+    if (filterDay !== "all" && filterDay !== "6" && String(c.day) !== filterDay) return false;
+    if (filterDay === "6" && getStatus(c.id) === "mastered") return false;
+    if (filterPrio !== "all" && c.priority !== filterPrio) return false;
+    const st = getStatus(c.id);
+    if (filterStatus === "unmastered" && st === "mastered") return false;
+    if (filterStatus === "fuzzy" && st !== "fuzzy") return false;
+    if (filterStatus === "mastered" && st !== "mastered") return false;
+    if (searchQuery) {
+      const hay = (c.title + c.plain + c.mnemonic + c.points.join(" ")).toLowerCase();
+      if (!hay.includes(searchQuery.toLowerCase())) return false;
+    }
+    return true;
+  });
+}
+
+function renderCards() {
+  const list = document.getElementById("cardList");
+  const filtered = getFilteredCards();
+  document.getElementById("filterStats").textContent = `当前显示 ${filtered.length} / ${CARDS.length} 张卡片`;
+
+  if (!filtered.length) {
+    list.innerHTML = `<div style="text-align:center; padding:40px 16px; color:var(--muted); background:#fff; border-radius:14px; border:1px dashed var(--border);">没有符合条件的卡片，试试切换筛选条件～</div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => {
+    const st = getStatus(c.id);
+    const isOpen = openCards.has(c.id);
+    const prioBadge = c.priority === "core"
+      ? `<span class="badge badge-core">🔥 核心必背</span>`
+      : `<span class="badge badge-supp">⭐ 冲刺补充</span>`;
+    const typeBadges = c.types.map(t => `<span class="badge ${t === "计算" ? "badge-calc" : "badge-type"}">${t}</span>`).join("");
+
+    return `
+      <article class="card priority-${c.priority} status-${st} ${isOpen ? "open" : ""}" data-id="${c.id}">
+        <div class="card-head" onclick="toggleCard('${c.id}', event)">
+          <div class="check-wrap" onclick="event.stopPropagation()">
+            <input type="checkbox" class="card-check" ${st === "mastered" ? "checked" : ""}
+              onchange="setStatus('${c.id}', this.checked ? 'mastered' : 'new')" title="勾选表示已背熟" />
+          </div>
+          <div class="card-title-area">
+            <div class="badges">
+              ${prioBadge}
+              <span class="badge badge-day">Day ${c.day}</span>
+              ${typeBadges}
+              <span class="badge badge-page">${c.page}</span>
+            </div>
+            <div class="card-title">${c.title}</div>
+          </div>
+          <div class="toggle-icon">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="block block-plain">
+            <div class="block-title">💡 零基础秒懂白话</div>
+            <div>${c.plain}</div>
+          </div>
+          <div class="block block-mnemonic">
+            <div class="block-title">🧠 极简记忆口诀</div>
+            <div><strong>${c.mnemonic}</strong></div>
+          </div>
+          <div class="block block-points">
+            <div class="block-title">📝 考场标准采分点（点击蓝色关键词可遮挡自测）</div>
+            <ul>
+              ${c.points.map(p => `<li>${formatCloze(p)}</li>`).join("")}
+            </ul>
+          </div>
+          ${c.trap ? `<div class="block block-trap"><div class="block-title">⚠️ 易错提醒</div>${c.trap}</div>` : ""}
+          <div class="card-footer">
+            <div class="status-btns">
+              <button class="status-btn ${st === "new" ? "active-new" : ""}" onclick="setStatus('${c.id}','new')">未掌握</button>
+              <button class="status-btn ${st === "fuzzy" ? "active-fuzzy" : ""}" onclick="setStatus('${c.id}','fuzzy')">模糊（需复盘）</button>
+              <button class="status-btn ${st === "mastered" ? "active-mastered" : ""}" onclick="setStatus('${c.id}','mastered')">已背熟 ✓</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+window.toggleCard = function(id, e) {
+  if (e && e.target.classList.contains("cloze")) return;
+  if (openCards.has(id)) openCards.delete(id);
+  else openCards.add(id);
+  renderCards();
+};
+
+// Click any cloze span to toggle individually
+document.addEventListener("click", e => {
+  if (e.target.classList && e.target.classList.contains("cloze")) {
+    e.target.classList.toggle("hidden");
+  }
+});
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// Filters
+document.querySelectorAll("[data-filter-day]").forEach(b => b.addEventListener("click", () => {
+  filterDay = b.dataset.filterDay; syncFilterChips(); renderCards();
+}));
+document.querySelectorAll("[data-filter-prio]").forEach(b => b.addEventListener("click", () => {
+  filterPrio = b.dataset.filterPrio; syncFilterChips(); renderCards();
+}));
+document.querySelectorAll("[data-filter-status]").forEach(b => b.addEventListener("click", () => {
+  filterStatus = b.dataset.filterStatus; syncFilterChips(); renderCards();
+}));
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchQuery = e.target.value.trim(); renderCards();
+});
+
+// Toolbar buttons
+document.getElementById("btnHideAll").addEventListener("click", () => { clozeHidden = true; renderCards(); });
+document.getElementById("btnShowAll").addEventListener("click", () => { clozeHidden = false; renderCards(); });
+document.getElementById("btnExpandAll").addEventListener("click", () => {
+  getFilteredCards().forEach(c => openCards.add(c.id)); renderCards();
+});
+document.getElementById("btnCollapseAll").addEventListener("click", () => {
+  openCards.clear(); renderCards();
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  if (confirm("确定要清空所有勾选和掌握度记录吗？")) {
+    state = {};
+    localStorage.removeItem(STORAGE_KEY);
+    updateProgress();
+    renderPlan();
+    renderCards();
+  }
+});
+
+// Calc Trainer
+function renderCalc() {
+  const wrap = document.getElementById("calcList");
+  wrap.innerHTML = CALC_PROBLEMS.map((q, idx) => `
+    <div class="calc-item">
+      <div class="calc-q">${idx + 1}. ${q.text}</div>
+      <div class="calc-controls">
+        <input type="number" id="calcInput-${q.id}" placeholder="输入数字" />
+        <span style="font-size:0.88rem; color:var(--muted);">${q.unit}</span>
+        <button class="btn btn-primary" onclick="checkCalc('${q.id}')">检查答案</button>
+      </div>
+      <div class="calc-feedback" id="calcFb-${q.id}"></div>
+    </div>
+  `).join("");
+}
+
+window.checkCalc = function(id) {
+  const q = CALC_PROBLEMS.find(x => x.id === id);
+  const val = parseFloat(document.getElementById("calcInput-" + id).value);
+  const fb = document.getElementById("calcFb-" + id);
+  if (isNaN(val)) {
+    fb.className = "calc-feedback err";
+    fb.textContent = "请先输入一个数字哦～";
+    return;
+  }
+  if (Math.abs(val - q.answer) < 0.01) {
+    fb.className = "calc-feedback ok";
+    fb.textContent = `✅ 回答正确！（${q.answer}${q.unit}）解析：${q.explain}`;
+  } else {
+    fb.className = "calc-feedback err";
+    fb.textContent = `❌ 再检查一下公式！正确答案是 ${q.answer}${q.unit}。解析：${q.explain}`;
+  }
+};
+
+// Random Modal
+let currentRandomCard = null;
+function openRandomModal() {
+  const pool = CARDS.filter(c => getStatus(c.id) !== "mastered");
+  const source = pool.length ? pool : CARDS;
+  currentRandomCard = source[Math.floor(Math.random() * source.length)];
+  const body = document.getElementById("randomModalBody");
+  body.innerHTML = `
+    <div class="badges" style="margin-bottom:8px;">
+      <span class="badge ${currentRandomCard.priority === "core" ? "badge-core" : "badge-supp"}">${currentRandomCard.priority === "core" ? "🔥 核心必背" : "⭐ 冲刺补充"}</span>
+      <span class="badge badge-day">Day ${currentRandomCard.day}</span>
+      <span class="badge badge-page">${currentRandomCard.page}</span>
+    </div>
+    <h3 style="font-size:1.05rem; margin-bottom:10px;">${currentRandomCard.title}</h3>
+    <div class="block block-mnemonic"><div class="block-title">提示口诀（先自己口述！）</div><strong>${currentRandomCard.mnemonic}</strong></div>
+    <div class="block block-points" style="margin-top:10px;">
+      <div class="block-title">采分点自测（点击蓝色遮挡查看）</div>
+      <ul>${currentRandomCard.points.map(p => `<li>${formatCloze(p, true)}</li>`).join("")}</ul>
+    </div>
+  `;
+  document.getElementById("randomModal").classList.add("open");
+}
+
+document.getElementById("btnRandom").addEventListener("click", openRandomModal);
+document.getElementById("modalNext").addEventListener("click", openRandomModal);
+document.getElementById("modalReveal").addEventListener("click", () => {
+  document.querySelectorAll("#randomModalBody .cloze").forEach(el => el.classList.remove("hidden"));
+});
+document.getElementById("closeModal").addEventListener("click", () => {
+  document.getElementById("randomModal").classList.remove("open");
+});
+document.getElementById("randomModal").addEventListener("click", e => {
+  if (e.target.id === "randomModal") e.target.classList.remove("open");
+});
+
+// Init
+updateProgress();
+renderPlan();
+renderCards();
+renderCalc();
+</script>
+</body>
+</html>

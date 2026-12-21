@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>马原勇者闯关记 · 6天冲刺85+像素RPG</title>
+<style>
+  :root {
+    --bg: #171526;
+    --bg-deep: #0f0d1b;
+    --panel: #242138;
+    --panel-light: #2f2b49;
+    --border: #4e4970;
+    --border-gold: #f5c451;
+    --text: #f3f0ff;
+    --muted: #a6a0c4;
+    --hp-hero: #38d67a;
+    --hp-enemy: #ff5470;
+    --xp: #5bbcff;
+    --gold: #f8c84c;
+    --crit: #ff9f43;
+    --shield: #70d6ff;
+    --ok: #38d67a;
+    --bad: #ff5470;
+    --pixel-shadow: 0 4px 0 #090812;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Courier New", monospace;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.015) 0px,
+      rgba(255,255,255,0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    z-index: 999;
+  }
+
+  /* Retro pixel box helper */
+  .px-box {
+    background: var(--panel);
+    border: 3px solid var(--border);
+    box-shadow: inset 0 0 0 2px #141224, var(--pixel-shadow);
+    border-radius: 6px;
+  }
+  .px-box.gold {
+    border-color: var(--border-gold);
+  }
+  .px-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    border: 3px solid #6b6496;
+    background: #353052;
+    color: var(--text);
+    border-radius: 4px;
+    box-shadow: 0 3px 0 #121020;
+    cursor: pointer;
+    transition: transform 0.06s, filter 0.1s;
+    text-decoration: none;
+    user-select: none;
+  }
+  .px-btn:hover { filter: brightness(1.12); }
+  .px-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #121020; }
+  .px-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+  .px-btn.primary { background: #3b82f6; border-color: #93c5fd; color: #fff; box-shadow: 0 3px 0 #1e3a8a; }
+  .px-btn.gold { background: #d97706; border-color: #fde68a; color: #fff; box-shadow: 0 3px 0 #78350f; }
+  .px-btn.green { background: #16a34a; border-color: #86efac; color: #fff; box-shadow: 0 3px 0 #14532d; }
+  .px-btn.red { background: #dc2626; border-color: #fca5a5; color: #fff; box-shadow: 0 3px 0 #7f1d1d; }
+  .px-btn.cyan { background: #0284c7; border-color: #7dd3fc; color: #fff; box-shadow: 0 3px 0 #0c4a6e; }
+  .px-btn.sm { font-size: 0.8rem; padding: 5px 10px; border-width: 2px; }
+
+  /* HUD Header */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    background: #121020;
+    border-bottom: 3px solid var(--border);
+    padding: 10px 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .hud-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--gold);
+    text-shadow: 2px 2px 0 #000;
+    letter-spacing: 0.5px;
+  }
+  .brand-sub { font-size: 0.72rem; color: var(--muted); }
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+  }
+  .hud-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1060px;
+    margin: 16px auto 40px;
+    padding: 0 14px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* World Map Screen */
+  .hero-banner {
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(90deg, #211d3a 0%, #2b2548 60%, #1f2b42 100%);
+  }
+  .xp-bar-wrap { flex: 1 1 240px; min-width: 220px; }
+  .bar-track {
+    height: 14px;
+    background: #0d0b18;
+    border: 2px solid #4e4970;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill.hp { background: linear-gradient(to bottom, #6ef29e, #22c55e); }
+  .bar-fill.enemy { background: linear-gradient(to bottom, #ff7c94, #e11d48); }
+  .bar-fill.xp { background: linear-gradient(to bottom, #7dd3fc, #2563eb); }
+
+  .quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .stage-card {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.12s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stage-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+  }
+  .stage-card.cleared {
+    border-color: #38d67a;
+  }
+  .stage-top {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .stage-sprite {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    background: #141226;
+    border: 2px solid #4e4970;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    image-rendering: pixelated;
+  }
+  .stage-meta { flex: 1; min-width: 0; }
+  .stage-day {
+    font-size: 0.72rem;
+    color: var(--gold);
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .stage-name {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .stage-stars {
+    font-size: 1rem;
+    letter-spacing: 2px;
+    margin-top: 2px;
+  }
+  .stage-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .stage-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 2px dashed #3b365a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .tag-core { background: rgba(255,84,112,0.18); color: #ff8ea1; border-color: #ff5470; }
+  .tag-supp { background: rgba(56,214,122,0.15); color: #7ef2ad; border-color: #38d67a; }
+  .tag-boss { background: rgba(248,200,76,0.18); color: #fde68a; border-color: #f8c84c; }
+
+  /* Battle Screen */
+  .battle-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .battle-arena {
+    position: relative;
+    padding: 18px 20px 14px;
+    margin-bottom: 12px;
+    min-height: 215px;
+    background: linear-gradient(180deg, #1b1736 0%, #2a2450 58%, #3c345a 58%, #282342 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .arena-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .combatant {
+    width: 44%;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .combatant.right { align-items: flex-end; text-align: right; }
+  .combatant-info {
+    width: 100%;
+    background: rgba(12, 10, 24, 0.82);
+    border: 2px solid #595284;
+    padding: 6px 8px;
+    border-radius: 4px;
+  }
+  .c-name { font-size: 0.86rem; font-weight: 800; display: flex; justify-content: space-between; gap: 6px; }
+  .c-hp-text { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .sprite-stage {
+    width: 112px;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    image-rendering: pixelated;
+  }
+  .sprite-stage svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 0 rgba(0,0,0,0.45));
+    animation: idleBob 1.8s ease-in-out infinite;
+  }
+  .sprite-stage.enemy svg { animation-delay: 0.6s; }
+  .sprite-stage.hero-attack { animation: lungeRight 0.35s ease; }
+  .sprite-stage.enemy-attack { animation: lungeLeft 0.35s ease; }
+  .sprite-stage.hit { animation: hitFlash 0.35s ease; }
+
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes lungeRight {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(48px) scale(1.06); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes lungeLeft {
+    0% { transform: translateX(0); }
+    40% { transform: translateX(-48px) scale(1.06); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes hitFlash {
+    0%, 100% { filter: none; transform: translateX(0); }
+    20% { filter: brightness(3) saturate(0.2); transform: translateX(-8px); }
+    45% { filter: brightness(2.5) hue-rotate(-30deg); transform: translateX(8px); }
+    70% { filter: brightness(2); transform: translateX(-4px); }
+  }
+  .shake { animation: screenShake 0.35s ease; }
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0,0); }
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(6px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+  .float-dmg {
+    position: absolute;
+    font-weight: 900;
+    font-size: 1.45rem;
+    text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+    pointer-events: none;
+    z-index: 20;
+    animation: floatUp 0.95s ease-out forwards;
+    white-space: nowrap;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.8); }
+    25% { opacity: 1; transform: translateY(-18px) scale(1.25); }
+    100% { opacity: 0; transform: translateY(-64px) scale(0.95); }
+  }
+
+  .battle-items-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .combo-badge {
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: var(--crit);
+    padding: 4px 10px;
+    border: 2px solid var(--crit);
+    background: rgba(255,159,67,0.12);
+    border-radius: 4px;
+  }
+
+  /* Question Panel */
+  .q-panel {
+    padding: 16px;
+  }
+  .q-type-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .q-prompt {
+    font-size: 1.03rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .hint-box {
+    background: rgba(248, 200, 76, 0.12);
+    border: 2px dashed var(--gold);
+    color: #fde68a;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 0.86rem;
+    margin-bottom: 12px;
+  }
+
+  /* MCQ Options */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .opt-btn {
+    text-align: left;
+    padding: 11px 13px;
+    background: #2f2a4a;
+    border: 3px solid #595284;
+    color: var(--text);
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 0.91rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #141224;
+    transition: all 0.12s;
+    line-height: 1.45;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: #383259; }
+  .opt-btn.correct { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+  .opt-btn.wrong { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+  .opt-btn.dim { opacity: 0.3; pointer-events: none; }
+
+  /* Cloze & Boss Assembly */
+  .cloze-sentence {
+    background: #171429;
+    border: 2px solid #4e4970;
+    border-radius: 5px;
+    padding: 12px 14px;
+    font-size: 0.98rem;
+    line-height: 1.9;
+    margin-bottom: 12px;
+  }
+  .blank-slot {
+    display: inline-block;
+    min-width: 78px;
+    padding: 0 10px;
+    margin: 0 3px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold);
+    background: rgba(248, 200, 76, 0.12);
+    color: var(--gold);
+    font-weight: 800;
+    border-radius: 3px 3px 0 0;
+    cursor: pointer;
+    vertical-align: baseline;
+  }
+  .blank-slot.filled {
+    background: rgba(91, 188, 255, 0.2);
+    border-bottom-color: var(--xp);
+    color: #bae6fd;
+  }
+  .blank-slot.ok {
+    background: rgba(56, 214, 122, 0.22);
+    border-bottom-color: var(--ok);
+    color: #bbf7d0;
+  }
+  .blank-slot.err {
+    background: rgba(255, 84, 112, 0.22);
+    border-bottom-color: var(--bad);
+    color: #fecaca;
+  }
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .word-chip {
+    padding: 7px 12px;
+    background: #353052;
+    border: 2px solid #726a9e;
+    color: #fff;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #141224;
+  }
+  .word-chip:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
+  .word-chip:disabled { opacity: 0.28; cursor: default; }
+  .word-chip.selected { background: #1d4ed8; border-color: #93c5fd; }
+  .word-chip.ok { background: #15803d; border-color: #4ade80; }
+  .word-chip.err { background: #991b1b; border-color: #f87171; }
+  .word-chip.hinted { border-color: var(--gold); box-shadow: 0 0 10px rgba(248,200,76,0.65); }
+
+  /* Calc Input */
+  .calc-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .calc-input {
+    width: 150px;
+    padding: 9px 12px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    font-family: inherit;
+    background: #141224;
+    border: 3px solid var(--border);
+    color: var(--gold);
+    border-radius: 4px;
+    outline: none;
+  }
+  .calc-input:focus { border-color: var(--gold); }
+
+  /* Feedback Box */
+  .feedback {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 5px;
+    border: 2px solid;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .feedback.ok { background: rgba(22, 163, 74, 0.16); border-color: #4ade80; color: #dcfce7; }
+  .feedback.err { background: rgba(220, 38, 38, 0.16); border-color: #f87171; color: #fee2e2; }
+  .feedback .fb-plain { color: #fde68a; margin-top: 4px; font-size: 0.85rem; }
+
+  /* Modal */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 6, 18, 0.78);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 680px;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #3f3a60;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .modal-title { font-size: 1.12rem; font-weight: 800; color: var(--gold); }
+
+  /* Scroll Briefing List */
+  .brief-card {
+    background: #1a172e;
+    border: 2px solid #4e4970;
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 0.87rem;
+  }
+  .brief-card strong { color: var(--gold); }
+  .brief-plain { color: #bae6fd; margin-top: 3px; font-size: 0.83rem; }
+
+  /* Shop & Badges Grid */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+  }
+  .shop-card {
+    background: #1a172e;
+    border: 2px solid #595284;
+    border-radius: 5px;
+    padding: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .shop-icon { font-size: 1.9rem; }
+  .badge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+  }
+  .ach-card {
+    background: #1a172e;
+    border: 2px solid #3d385c;
+    border-radius: 5px;
+    padding: 10px;
+    text-align: center;
+    font-size: 0.8rem;
+    opacity: 0.5;
+  }
+  .ach-card.unlocked {
+    opacity: 1;
+    border-color: var(--gold);
+    background: rgba(248, 200, 76, 0.1);
+  }
+  .ach-icon { font-size: 1.7rem; margin-bottom: 4px; }
+
+  /* Victory / Defeat box */
+  .result-box {
+    text-align: center;
+    padding: 14px 10px;
+  }
+  .result-title {
+    font-size: 1.55rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #121020;
+    border: 3px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 16px;
+    border-radius: 5px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    z-index: 300;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .sprite-stage { width: 84px; height: 84px; }
+    .battle-arena { padding: 12px 10px 10px; min-height: 185px; }
+    .combatant { width: 47%; }
+    .arena-grid { gap: 8px; }
+    .hud-actions .px-btn { padding: 5px 8px; font-size: 0.74rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hud">
+  <div class="hud-inner">
+    <div class="brand">
+      <div id="hudHeroMini" style="width:36px;height:36px;"></div>
+      <div>
+        <div class="brand-title">⚔️ 马原勇者闯关记</div>
+        <div class="brand-sub">6天冲刺85+ · 复古像素RPG</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <span class="stat-pill" style="color:#7dd3fc;">Lv.<span id="hudLv">1</span></span>
+      <span class="stat-pill" style="color:#4ade80;">HP <span id="hudHp">100</span>/<span id="hudMaxHp">100</span></span>
+      <span class="stat-pill" style="color:#f8c84c;">🪙 <span id="hudGold">40</span></span>
+      <span class="stat-pill" style="color:#ff9f43;">🔥 连击 <span id="hudStreak">0</span></span>
+    </div>
+    <div class="hud-actions">
+      <button class="px-btn sm gold" id="btnOpenShop">🛒 商店</button>
+      <button class="px-btn sm red" id="btnOpenWrong">💀 复仇本(<span id="wrongCount">0</span>)</button>
+      <button class="px-btn sm cyan" id="btnOpenAch">🏆 徽章</button>
+      <button class="px-btn sm" id="btnSound">🔊 音效</button>
+      <a class="px-btn sm gold" href="mayuan_arknights.html">🎯 方舟风RPG</a>
+      <a class="px-btn sm" href="mayuan_6day_review.html">📖 背诵卡</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- WORLD MAP SCREEN -->
+  <section id="screenMap" class="screen active">
+    <div class="px-box hero-banner">
+      <div>
+        <div style="font-size:0.95rem; font-weight:800; color:var(--gold);">勇者状态：冲刺期末 85+ 远征中</div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">
+          推荐路线：Day 1 → Day 6（每关先读 1 分钟「战前白话秘籍」再开打，零基础也稳赢！）
+        </div>
+      </div>
+      <div class="xp-bar-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:0.76rem; margin-bottom:3px;">
+          <span>经验值 XP</span>
+          <span id="xpLabel">0 / 100</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill xp" id="xpFill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="quick-bar">
+      <span class="stat-pill" style="font-size:0.8rem;">🎒 提示卷轴 <strong id="invHint" style="color:var(--gold);">2</strong></span>
+      <span class="stat-pill" style="font-size:0.8rem;">🧪 回血药水 <strong id="invPotion" style="color:var(--ok);">2</strong></span>
+      <span class="stat-pill" style="font-size:0.8rem;">🛡️ 免错护盾 <strong id="invShield" style="color:var(--shield);">1</strong></span>
+      <span class="stat-pill" style="font-size:0.8rem;">⭐ 总星数 <strong id="totalStars" style="color:var(--gold);">0/18</strong></span>
+      <button class="px-btn sm" id="btnResetGame" style="margin-left:auto;">重置存档</button>
+    </div>
+
+    <div class="stage-grid" id="stageGrid"></div>
+  </section>
+
+  <!-- BATTLE SCREEN -->
+  <section id="screenBattle" class="screen">
+    <div class="battle-header">
+      <button class="px-btn sm" id="btnBackMap">← 撤退回地图</button>
+      <div style="font-weight:800; color:var(--gold); font-size:0.95rem;" id="battleStageTitle"></div>
+      <div style="font-size:0.82rem; color:var(--muted);" id="battleProgressText"></div>
+    </div>
+
+    <div class="px-box battle-arena" id="battleArena">
+      <div class="arena-grid">
+        <div class="combatant">
+          <div class="combatant-info">
+            <div class="c-name">
+              <span>马原勇者</span>
+              <span style="color:var(--xp);">Lv.<span id="bHeroLv">1</span></span>
+            </div>
+            <div class="bar-track"><div class="bar-fill hp" id="bHeroHpBar" style="width:100%"></div></div>
+            <div class="c-hp-text" id="bHeroHpText">HP 100 / 100</div>
+          </div>
+          <div class="sprite-stage hero" id="heroSpriteWrap"></div>
+        </div>
+        <div class="combatant right">
+          <div class="combatant-info">
+            <div class="c-name">
+              <span id="bEnemyTag" style="font-size:0.7rem; color:var(--gold);">小怪</span>
+              <span id="bEnemyName">史莱姆</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill enemy" id="bEnemyHpBar" style="width:100%"></div></div>
+            <div class="c-hp-text" id="bEnemyHpText">HP 100 / 100</div>
+          </div>
+          <div class="sprite-stage enemy" id="enemySpriteWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="battle-items-bar">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button class="px-btn sm gold" id="useHintBtn">💡 提示卷轴 (<span id="bInvHint">0</span>)</button>
+        <button class="px-btn sm green" id="usePotionBtn">🧪 回血药水 (<span id="bInvPotion">0</span>)</button>
+        <button class="px-btn sm cyan" id="useShieldBtn">🛡️ 挂上护盾 (<span id="bInvShield">0</span>)</button>
+      </div>
+      <div id="shieldActiveTag" style="display:none; font-size:0.8rem; color:var(--shield); font-weight:800;">🛡️ 护盾激活中</div>
+      <div class="combo-badge" id="comboBadge">连击 x0</div>
+    </div>
+
+    <div class="px-box q-panel" id="qPanel"></div>
+  </section>
+</main>
+
+<!-- PRE-BATTLE BRIEFING MODAL -->
+<div class="modal-bg" id="briefModal">
+  <div class="px-box gold modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="briefTitle">📜 战前白话秘籍</div>
+      <button class="px-btn sm" onclick="closeModal('briefModal')">✕</button>
+    </div>
+    <div id="briefBody"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+      <button class="px-btn" onclick="closeModal('briefModal')">返回地图</button>
+      <button class="px-btn primary" id="btnStartBattle">⚔️ 拔剑开战！</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP MODAL -->
+<div class="modal-bg" id="shopModal">
+  <div class="px-box gold modal-box">
+    <div class="modal-head">
+      <div class="modal-title">🛒 勇者道具屋（当前金币：<span id="shopGold">0</span> 🪙）</div>
+      <button class="px-btn sm" onclick="closeModal('shopModal')">✕</button>
+    </div>
+    <div class="shop-grid">
+      <div class="shop-card">
+        <div class="shop-icon">💡</div>
+        <strong>提示卷轴</strong>
+        <div style="font-size:0.78rem; color:var(--muted);">选择题排除2错项；填空/Boss高亮提示；计算题给公式</div>
+        <div style="font-size:0.8rem;">拥有：<span id="sInvHint">0</span></div>
+        <button class="px-btn sm gold" onclick="buyItem('hint', 30)">30 金币购买</button>
+      </div>
+      <div class="shop-card">
+        <div class="shop-icon">🧪</div>
+        <strong>回血药水</strong>
+        <div style="font-size:0.78rem; color:var(--muted);">战斗中回复 40 HP，续命反杀 Boss 神器</div>
+        <div style="font-size:0.8rem;">拥有：<span id="sInvPotion">0</span></div>
+        <button class="px-btn sm green" onclick="buyItem('potion', 25)">25 金币购买</button>
+      </div>
+      <div class="shop-card">
+        <div class="shop-icon">🛡️</div>
+        <strong>免错护盾</strong>
+        <div style="font-size:0.78rem; color:var(--muted);">抵消下一次答错的扣血，并且保住你的连击！</div>
+        <div style="font-size:0.8rem;">拥有：<span id="sInvShield">0</span></div>
+        <button class="px-btn sm cyan" onclick="buyItem('shield', 40)">40 金币购买</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WRONG BOOK MODAL -->
+<div class="modal-bg" id="wrongModal">
+  <div class="px-box modal-box" style="border-color:#ff5470;">
+    <div class="modal-head">
+      <div class="modal-title" style="color:#ff8ea1;">💀 错题复仇本</div>
+      <button class="px-btn sm" onclick="closeModal('wrongModal')">✕</button>
+    </div>
+    <div id="wrongBody"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+      <button class="px-btn red" id="btnStartRevenge">🔥 开启复仇战（双倍金币）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENTS MODAL -->
+<div class="modal-bg" id="achModal">
+  <div class="px-box gold modal-box">
+    <div class="modal-head">
+      <div class="modal-title">🏆 成就徽章墙</div>
+      <button class="px-btn sm" onclick="closeModal('achModal')">✕</button>
+    </div>
+    <div class="badge-grid" id="achGrid"></div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-bg" id="resultModal">
+  <div class="px-box gold modal-box">
+    <div class="result-box" id="resultBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== PIXEL SVG SPRITES =====================
+function makePixelSvg(rows, palette, viewBoxSize = 12) {
+  let rects = "";
+  for (let y = 0; y < rows.length; y++) {
+    const r = rows[y];
+    for (let x = 0; x < r.length; x++) {
+      const ch = r[x];
+      if (ch !== "." && palette[ch]) {
+        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${palette[ch]}"/>`;
+      }
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rects}</svg>`;
+}
+
+const SPRITES = {
+  hero: makePixelSvg([
+    "....BBBB....",
+    "...BSSSSB...",
+    "...BSESEB...",
+    "...BSSSSB...",
+    "..RTTTTTTR..",
+    ".RRTTTTTTRR.",
+    ".S.TGGGGTS..",
+    "...TTTTTT...",
+    "...DD..DD...",
+    "...DD..DD...",
+    "...WW..WW...",
+    "............"
+  ], { B:"#3b2a20", S:"#ffd3a5", E:"#1e1b2e", T:"#3b82f6", R:"#ef4444", G:"#facc15", D:"#334155", W:"#92400e" }),
+  slime: makePixelSvg([
+    "............",
+    "............",
+    "....GGGG....",
+    "..GGLLLLGG..",
+    ".GLLWWLLLLG.",
+    ".GLWWLLLLLG.",
+    "GGLBLLLLBLGG",
+    "GGGGGGGGGGGG",
+    "GDDDDDDDDDDG",
+    ".GGGGGGGGGG.",
+    "............",
+    "............"
+  ], { G:"#16a34a", L:"#4ade80", W:"#dcfce7", B:"#0f172a", D:"#15803d" }),
+  goblin: makePixelSvg([
+    "..G......G..",
+    ".GG.GGGG.GG.",
+    "..GGGGGGGG..",
+    "..GGRGGRGG..",
+    "..GGGGGGGG..",
+    "...GBBBBG...",
+    "..TTGGGGTT..",
+    ".T.TBBBBT.T.",
+    "...TBBBBT...",
+    "...D....D...",
+    "..DD....DD..",
+    "............"
+  ], { G:"#65a30d", R:"#ef4444", B:"#78350f", T:"#a16207", D:"#3f6212" }),
+  treant: makePixelSvg([
+    "..GG.GG.GG..",
+    ".GGGGGGGGGG.",
+    "GGGLGGGGLGGG",
+    ".GGGBBBBGGG.",
+    "...BBYYBB...",
+    "..BBBBBBSB..",
+    ".BB.BBBB.BB.",
+    "B...BBBB...B",
+    "...BB..BB...",
+    "..BBB..BBB..",
+    ".BB.B..B.BB.",
+    "............"
+  ], { G:"#15803d", L:"#4ade80", B:"#78350f", Y:"#facc15", S:"#451a03" }),
+  golem: makePixelSvg([
+    "...SSSSSS...",
+    "..SSGGGGSS..",
+    "..SGYYYYGS..",
+    "..SSGGGGSS..",
+    ".SSBBBBBBSS.",
+    "SSSBBGGGBSSS",
+    "SS.BBBBBB.SS",
+    "S..BBBBBB..S",
+    "...BB..BB...",
+    "..SSS..SSS..",
+    "..SSS..SSS..",
+    "............"
+  ], { S:"#94a3b8", G:"#475569", Y:"#38bdf8", B:"#64748b" }),
+  mech: makePixelSvg([
+    ".YY..RR..YY.",
+    "..SSSSSSSS..",
+    "..SBBBBBBSS.",
+    "..SBOOOOBSS.",
+    ".SSSGGGGSSS.",
+    "SS.SGGGGS.SS",
+    "RR.SYYYYY.RR",
+    "...SGGGGS...",
+    "..SSG..GSS..",
+    "..SSS..SSS..",
+    ".RRR....RRR.",
+    "............"
+  ], { S:"#94a3b8", G:"#475569", B:"#1e293b", O:"#f97316", Y:"#facc15", R:"#dc2626" }),
+  ghost: makePixelSvg([
+    "....PPPP....",
+    "..PPLLLLPP..",
+    ".PLLLLLLLLP.",
+    ".PLWWLLWWLP.",
+    ".PLBWLLBWLP.",
+    ".PLLLLLLLLP.",
+    ".PLLLBBLLLP.",
+    ".PLLLLLLLLP.",
+    ".PPLPPLPLPP.",
+    ".P..P..P..P.",
+    "............",
+    "............"
+  ], { P:"#7c3aed", L:"#c4b5fd", W:"#fff", B:"#0f172a" }),
+  mage: makePixelSvg([
+    ".....YY.....",
+    "....YYYY....",
+    "...BBBBBB...",
+    "..BBBBBBBB..",
+    "...SESSES...",
+    "...SSSSSS...",
+    "..PPRRRRPP..",
+    ".PPPRYYRPPP.",
+    "..PPPRRPPP..",
+    "...PP..PP...",
+    "..PPP..PPP..",
+    "............"
+  ], { Y:"#facc15", B:"#312e81", S:"#fcd5ce", E:"#ef4444", P:"#6d28d9", R:"#be123c" }),
+  boss: makePixelSvg([
+    ".Y..Y..Y..Y.",
+    ".YYYYYYYYYY.",
+    "..RRRRRRRR..",
+    ".RRKYYYYKRR.",
+    ".RRKRRRRKRR.",
+    "RRRRRRRRRRRR",
+    "DDRRKYYKRRDD",
+    "D.DRRRRRRD.D",
+    "..DDRRRRDDD.",
+    "...DD..DD...",
+    "..RRR..RRR..",
+    "............"
+  ], { Y:"#facc15", R:"#dc2626", K:"#0f172a", D:"#450a0a" })
+};
+
+// ===================== 8-BIT WEB AUDIO SFX =====================
+let audioCtx = null;
+function playTone(freq, dur, type="square", vol=0.06, slideTo=null) {
+  if (!save.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    const now = audioCtx.currentTime;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  } catch (e) {}
+}
+const SFX = {
+  click: () => playTone(520, 0.04, "square", 0.03),
+  hit: () => { playTone(260, 0.09, "sawtooth", 0.07, 90); setTimeout(() => playTone(480, 0.09, "square", 0.05, 680), 40); },
+  crit: () => { playTone(523, 0.07, "square", 0.06); setTimeout(() => playTone(659, 0.07, "square", 0.06), 60); setTimeout(() => playTone(784, 0.14, "square", 0.07), 120); },
+  hurt: () => { playTone(160, 0.18, "sawtooth", 0.08, 65); },
+  shield: () => { playTone(660, 0.08, "triangle", 0.07); setTimeout(() => playTone(880, 0.14, "triangle", 0.06), 70); },
+  heal: () => { [392, 523, 659, 784].forEach((f,i)=> setTimeout(()=>playTone(f,0.09,"triangle",0.06), i*65)); },
+  coin: () => { playTone(988, 0.06, "square", 0.05); setTimeout(()=>playTone(1319, 0.11, "square", 0.05), 55); },
+  win: () => { [523, 659, 784, 1046].forEach((f,i)=> setTimeout(()=>playTone(f, i===3?0.3:0.1, "square", 0.06), i*100)); },
+  lose: () => { [330, 294, 247, 196].forEach((f,i)=> setTimeout(()=>playTone(f, 0.16, "sawtooth", 0.05), i*120)); }
+};
+
+// ===================== STAGES & BRIEFINGS =====================
+const STAGES = [
+  {
+    id: 1, day: "Day 1", name: "矛盾森林", bossName: "辩证树妖", sprite: "treant",
+    tag: "core", tagLabel: "5页核心 1-5",
+    desc: "矛普特、主次矛盾、量变质变及方法论（考试重头戏！）",
+    brief: [
+      { t: "矛普特（共性 vs 个性）", k: "普=无处无时；特=不同/阶段/方面；共性寓于个性之中，精髓→具体问题具体分析", p: "苹果是「个性」，水果是「共性」——没有脱离苹果的抽象水果。" },
+      { t: "主次矛盾", k: "主=支配地位、决定作用；次=从属地位；相互影响、一定条件下相互转化", p: "主科先保过，考完主科副科就可能变新重点。" },
+      { t: "量变质变", k: "质/量/度｜必要准备/必然结果、开辟道路、相互渗透｜适度/积累/促飞跃", p: "1~99℃是量变，100℃是度，变水蒸气是质变。" },
+      { t: "两类错误反对", k: "矛盾论反「一点论/均衡论」；量变质变反「激变论(只质)/庸俗进化论(只量)」", p: "记住这 4 个词，选择题和简答题稳抓分！" }
+    ]
+  },
+  {
+    id: 2, day: "Day 2", name: "历史遗迹", bossName: "英雄史观石像", sprite: "golem",
+    tag: "core", tagLabel: "5页核心 6-9 + 补充",
+    desc: "科学技术、文化三作用、人民群众、个人作用与群众路线",
+    brief: [
+      { t: "科学技术", k: "先进生产力标志；变革生产/生活/思维方式；双刃剑（需合理社会制度保障）", p: "手机和AI改变三大方式，用好造福、用不好有危机。" },
+      { t: "文化三作用", k: "「思、精、凝」：思想指引、精神动力、凝聚力量（核心是价值观）", p: "文化指方向、给干劲、拧成一股绳。" },
+      { t: "人民群众 vs 个人", k: "人民=物质财富/精神财富/社会变革决定力量；历史人物=重大影响但不能决定趋势", p: "评价历史人物：历史分析方法 + 阶级分析方法。" },
+      { t: "群众观点与路线", k: "信/服/负/学｜一切为了、一切依靠、从群众中来、到群众中去（生命线）", p: "人民是主体，做事自然要围绕人民转。" }
+    ]
+  },
+  {
+    id: 3, day: "Day 3", name: "资本工厂", bossName: "蒸汽资本巨像", sprite: "mech",
+    tag: "boss", tagLabel: "5页核心 + 必考计算",
+    desc: "劳动二重性、剩余价值与 c/v、m'=m/v 满分计算决战！",
+    brief: [
+      { t: "劳动二重性", k: "具体劳动→使用价值；抽象劳动(无差别一般人类劳动)→价值（同一劳动两面，马政经枢纽）", p: "木匠做桌子：锯木动作造「能用」，消耗体力脑力造「值钱」。" },
+      { t: "剩余价值 & c / v", k: "c(生产资料)只转移不增殖；v(劳动力)创造剩余价值并增殖", p: "奶茶店里机器原料(c)不生钱，工人(v)干活才长出老板白拿的 m。" },
+      { t: "剩余价值率计算", k: "m' = m / v = 剩余劳动时间 / 必要劳动时间；反求 m = m' × v", p: "⚠️ 死记住：分母是 v，绝不是 c+v（那是利润率）！" }
+    ]
+  },
+  {
+    id: 4, day: "Day 4", name: "真理塔基", bossName: "不可知论幽灵", sprite: "ghost",
+    tag: "supp", tagLabel: "12页补充 · 导论+Ch1",
+    desc: "三组成三来源、四特征、哲学基本问题、意识能动、AI、六大思维",
+    brief: [
+      { t: "导论速记", k: "3组成(马哲/马政经/科社)；3来源(德古哲/英古政经/英法空社)；4特征(科人实发)", p: "当代价值：认识工具 → 行动指南 → 科学真理。" },
+      { t: "哲学基本问题 & 意识", k: "谁为本原 + 同一性(可知论/不可知论)；物质根本属性=运动；意识决定因素=社会实践(劳动)", p: "意识能动4表现：目的计划、创造、指导实践、调控行为生理。" },
+      { t: "AI 与六大思维", k: "AI是本质力量对象化，人类意识是知情意统一体｜6思维口诀：辩、历、系、战、底、创", p: "联系3特点：客观性、普遍性、多样性。" }
+    ]
+  },
+  {
+    id: 5, day: "Day 5", name: "实践圣殿", bossName: "教条魔导师", sprite: "mage",
+    tag: "supp", tagLabel: "12页补充 · Ch2-Ch4",
+    desc: "实践认识、真理价值、社会意识、价值规律、绝对/相对剩余价值",
+    brief: [
+      { t: "实践与真理", k: "实践3特征(客/自/社)；决定认识4点(来源/动力/目的/唯一标准)；检验原因=直接现实性", p: "真理绝对性与相对性相互依存、相互包含（绝对性颗粒）。" },
+      { t: "社会意识 & 基本矛盾", k: "独立性3表现：不同步/继承性/能动反作用(突出)；社会基本矛盾=根本动力；阶级斗争=直接动力", p: "思想路线：一切从实际出发，理论联系实际，实事求是。" },
+      { t: "价值规律 & 两种剩余价值", k: "积极(调比例/刺生产力/调收入)；消极(浪费/阻碍/两极分化)｜绝对=加班；相对=缩短必要时间", p: "资本主义基本矛盾：生产社会化 vs 生产资料资本主义私人占有。" }
+    ]
+  },
+  {
+    id: 6, day: "Day 6", name: "期末魔王城", bossName: "期末卷面大魔王", sprite: "boss",
+    tag: "boss", tagLabel: "总决战 · 错题优先",
+    desc: "优先召唤你的「错题复仇本」，混编全书核心 Boss + 计算题大满贯！",
+    brief: [
+      { t: "决战规则", k: "系统会自动抽取你的错题 + 高频大题 Boss + 剩余价值率计算", p: "上考场前把这里打成 3 星，85+ 稳稳到手！" },
+      { t: "考场论述万能三步", k: "① 亮原理定义 → ② 拆辩证关系/分点写关键词 → ③ 落方法论扣材料", p: "每一步都有采分点，字迹工整分条标 ①②③！" }
+    ]
+  }
+];
+
+// ===================== QUESTION BANK =====================
+// Types: "mcq" | "cloze" | "boss" (multi-select skeleton) | "calc"
+const QUESTIONS = [
+  // ---------- STAGE 1: 矛盾森林 ----------
+  {
+    id: "q1_1", stage: 1, tier: "minion", enemyName: "共性史莱姆", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "关于矛盾的普遍性与特殊性的关系，下列表述正确的是？",
+    options: [
+      "共性寓于个性之中，个性中包含着共性，在一定条件下相互转化",
+      "个性寓于共性之中，共性包含着全部个性",
+      "普遍性只存在于自然界，特殊性只存在于人类社会",
+      "共性与个性是完全独立、永不转化的两种关系"
+    ],
+    answer: 0,
+    hint: "想想「水果」（共性）和「苹果」（个性）：没有脱离苹果的抽象水果。",
+    explain: "矛盾普特是共性与个性、一般与个别的关系：共性寓于个性之中，个性中包含着共性，一定条件下相互转化。是事物矛盾问题的精髓！"
+  },
+  {
+    id: "q1_2", stage: 1, tier: "minion", enemyName: "主次哥布林", sprite: "goblin", hp: 40,
+    type: "mcq",
+    prompt: "在矛盾体系中，处于支配地位、对事物发展起决定作用的矛盾是？",
+    options: ["次要矛盾", "主要矛盾", "矛盾的次要方面", "外部矛盾"],
+    answer: 1,
+    hint: "就像期末复习时最重的主科，决定了你能不能稳过。",
+    explain: "主要矛盾处于支配地位、起决定作用；次要矛盾处于从属地位、起次要作用。二者相互影响、一定条件下相互转化。"
+  },
+  {
+    id: "q1_3", stage: 1, tier: "minion", enemyName: "进化史莱姆", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "「只承认量变而否认质变」的错误观点被称为？",
+    options: ["激变论", "庸俗进化论", "一点论", "均衡论"],
+    answer: 1,
+    hint: "慢慢磨、永远不飞跃 = 「庸俗」的慢慢进化。",
+    explain: "只承认质变否认量变是「激变论」；只承认量变否认质变是「庸俗进化论」。一点论/均衡论则是针对两点论与重点论的！"
+  },
+  {
+    id: "q1_4", stage: 1, tier: "elite", enemyName: "量变精英怪", sprite: "goblin", hp: 60,
+    type: "cloze",
+    prompt: "填写量变与质变的辩证关系核心关键词：",
+    template: "① 量变是质变的{{0}}，质变是量变的{{1}}；② 质变为新的量变{{2}}；③ 二者相互渗透。",
+    blanks: ["必要准备", "必然结果", "开辟道路"],
+    bank: ["必要准备", "必然结果", "开辟道路", "唯一源泉", "根本阻碍", "偶然巧合"],
+    hint: "记住顺序：先准备 → 后结果 → 开新路！",
+    explain: "①量变是质变的必要准备，质变是量变的必然结果；②质变为新的量变开辟道路；③二者相互渗透（总的量变中有部分质变，质变中有量的扩张）。"
+  },
+  {
+    id: "q1_5", stage: 1, tier: "elite", enemyName: "度之守卫", sprite: "golem", hp: 60,
+    type: "cloze",
+    prompt: "填写矛盾问题方法论（两点论与重点论）关键词：",
+    template: "{{0}}是马克思主义活的灵魂的重要方面；要坚持两点论和重点论的统一，反对{{1}}和{{2}}。",
+    blanks: ["具体问题具体分析", "一点论", "均衡论"],
+    bank: ["具体问题具体分析", "一点论", "均衡论", "激变论", "庸俗进化论", "绝对主义"],
+    hint: "两点论+重点论反对的是两个「片面/平均」的论点。",
+    explain: "具体问题具体分析是马克思主义活的灵魂的一个重要方面；坚持两点论和重点论统一，反对一点论和均衡论。"
+  },
+  {
+    id: "q1_6", stage: 1, tier: "boss", enemyName: "辩证树妖 · 阶段一", sprite: "treant", hp: 80,
+    type: "boss",
+    prompt: "【Boss 大题拼装】请选出「量变质变规律的方法论」全部 3 条正确要点（选 3 项，多选错选会被反击！）：",
+    choices: [
+      "把握适度原则（防止过犹不及）",
+      "重视量的积累（从小事做起、防微杜渐）",
+      "抓住时机，促成飞跃",
+      "只承认质变否认量变",
+      "主次矛盾平均用力"
+    ],
+    correctIdx: [0, 1, 2],
+    hint: "口诀：适度、积累、促飞跃！",
+    explain: "量变质变规律方法论三点：①把握适度原则；②重视量的积累；③抓住时机，促成飞跃。反对激变论与庸俗进化论。"
+  },
+  {
+    id: "q1_7", stage: 1, tier: "boss", enemyName: "辩证树妖 · 终极形态", sprite: "treant", hp: 90,
+    type: "boss",
+    prompt: "【Boss 大题拼装】选出「矛盾的特殊性」3 种表现（教材 p.45-46，选 3 项）：",
+    choices: [
+      "不同事物的矛盾各有其特点",
+      "同一事物的矛盾在不同发展过程和阶段各有不同特点",
+      "诸多矛盾及每一矛盾的不同方面各有不同的性质、地位和作用",
+      "矛盾无处不在、无时不有",
+      "矛盾是完全不可认识的"
+    ],
+    correctIdx: [0, 1, 2],
+    hint: "「无处不在、无时不有」是普遍性，别混进去！",
+    explain: "特殊性三条：①不同事物；②同一事物的不同发展过程和阶段；③诸多矛盾及每一矛盾的不同方面。普遍性才是无处不在、无时不有。"
+  },
+
+  // ---------- STAGE 2: 历史遗迹 ----------
+  {
+    id: "q2_1", stage: 2, tier: "minion", enemyName: "科技史莱姆", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "每次科技革命都不同程度地引起人类哪三个方面的深刻变化？",
+    options: [
+      "生产方式、生活方式、思维方式",
+      "语言文字、服饰风格、饮食习惯",
+      "政治制度、法律条文、人口规模",
+      "自然规律、地壳运动、气候周期"
+    ],
+    answer: 0,
+    hint: "想想手机和AI改变了你怎么干活、怎么过日子、怎么想问题。",
+    explain: "科学技术是先进生产力的重要标志；每次科技革命都引起生产方式、生活方式和思维方式的深刻变化。"
+  },
+  {
+    id: "q2_2", stage: 2, tier: "minion", enemyName: "石像小兵", sprite: "goblin", hp: 40,
+    type: "mcq",
+    prompt: "关于历史人物（杰出个人）在社会历史中的作用，说法正确的是？",
+    options: [
+      "历史人物决定历史发展的基本趋势",
+      "历史人物对历史发展起重大影响，但不能决定基本趋势，受客观规律制约",
+      "历史人物的出现完全是纯粹偶然，与时代无关",
+      "评价历史人物只需用今天的道德标准衡量即可"
+    ],
+    answer: 1,
+    hint: "看到「决定趋势」基本都是错项！",
+    explain: "历史人物起重大影响，但不能决定历史发展的基本趋势；时势造英雄是必然性与偶然性的统一；评价方法：历史分析+阶级分析。"
+  },
+  {
+    id: "q2_3", stage: 2, tier: "minion", enemyName: "文化精灵", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "文化为社会发展提供凝聚力量，是因为文化的核心是？",
+    options: ["科技工具", "价值观", "物质资料", "军事力量"],
+    answer: 1,
+    hint: "能凝聚社会共识、增进价值认同的当然是……",
+    explain: "文化三作用：思想指引、精神动力、凝聚力量（文化的核心是价值观，能凝聚社会共识、增进价值认同）。"
+  },
+  {
+    id: "q2_4", stage: 2, tier: "elite", enemyName: "文化守卫者", sprite: "goblin", hp: 60,
+    type: "cloze",
+    prompt: "补全「文化在社会发展中的三大作用」：",
+    template: "① 提供{{0}}（影响方向）；② 提供{{1}}（民族复兴需要）；③ 提供{{2}}（凝聚共识）。",
+    blanks: ["思想指引", "精神动力", "凝聚力量"],
+    bank: ["思想指引", "精神动力", "凝聚力量", "物质基础", "直接工具", "强制约束"],
+    hint: "3字口诀：「思、精、凝」！",
+    explain: "文化三作用：思想指引、精神动力、凝聚力量。"
+  },
+  {
+    id: "q2_5", stage: 2, tier: "elite", enemyName: "路线卫士", sprite: "golem", hp: 60,
+    type: "cloze",
+    prompt: "补全「群众路线的基本内容」和评价历史人物的科学方法：",
+    template: "群众路线是党的{{0}}：一切为了群众，一切依靠群众，{{1}}，到群众中去。评价历史人物要用历史分析方法和{{2}}。",
+    blanks: ["生命线", "从群众中来", "阶级分析方法"],
+    bank: ["生命线", "从群众中来", "阶级分析方法", "偶然分析法", "道德审判法", "根本规律"],
+    hint: "从……来，到……去；评价人物=历史+阶级。",
+    explain: "群众路线是党的生命线和根本工作路线：一切为了群众，一切依靠群众，从群众中来，到群众中去。评价历史人物：历史分析方法+阶级分析方法。"
+  },
+  {
+    id: "q2_6", stage: 2, tier: "boss", enemyName: "英雄史观石像 · 阶段一", sprite: "golem", hp: 80,
+    type: "boss",
+    prompt: "【Boss 大题拼装】选出「人民群众是历史创造者」的 3 个方面（选 3 项）：",
+    choices: [
+      "社会物质财富的创造者",
+      "社会精神财富的创造者",
+      "社会变革的决定力量",
+      "英雄人物是社会变革的决定力量",
+      "历史发展的唯一偶然因素"
+    ],
+    correctIdx: [0, 1, 2],
+    hint: "物质 + 精神 + 变革决定力量！",
+    explain: "人民群众是社会历史的主体，是：①社会物质财富的创造者；②社会精神财富的创造者；③社会变革的决定力量。"
+  },
+  {
+    id: "q2_7", stage: 2, tier: "boss", enemyName: "英雄史观石像 · 终极形态", sprite: "golem", hp: 90,
+    type: "boss",
+    prompt: "【Boss 大题拼装】选出「马克思主义群众观点」的全部 4 条内容（选 4 项）：",
+    choices: [
+      "坚信人民群众自己解放自己",
+      "全心全意为人民服务",
+      "一切向人民群众负责",
+      "虚心向人民群众学习",
+      "让英雄代替人民包办一切"
+    ],
+    correctIdx: [0, 1, 2, 3],
+    hint: "口诀：信、服、负、学！",
+    explain: "群众观点四条：自己解放自己、全心全意为人民服务、一切向人民群众负责、虚心向人民群众学习。"
+  },
+
+  // ---------- STAGE 3: 资本工厂 ----------
+  {
+    id: "q3_1", stage: 3, tier: "minion", enemyName: "劳动齿轮怪", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "关于具体劳动与抽象劳动（劳动二重性），下列说法错误的是？",
+    options: [
+      "具体劳动创造商品的使用价值",
+      "抽象劳动是无差别的一般人类劳动，形成商品的价值",
+      "劳动二重性理论是理解马克思主义政治经济学的枢纽",
+      "具体劳动和抽象劳动是先后进行的两次不同劳动"
+    ],
+    answer: 3,
+    hint: "注意题干问的是【错误】的！木匠锯木头是同一次劳动的两面。",
+    explain: "具体劳动和抽象劳动是同一劳动的两个方面，不是两种劳动、也不是两次劳动！"
+  },
+  {
+    id: "q3_2", stage: 3, tier: "minion", enemyName: "资本史莱姆", sprite: "goblin", hp: 40,
+    type: "mcq",
+    prompt: "在资本主义生产中，以生产资料形式存在、只转移价值而不增殖的资本是？",
+    options: ["可变资本（v）", "不变资本（c）", "剩余价值（m）", "商业利润"],
+    answer: 1,
+    hint: "机器、原料不会自己生出新钱，所以叫「不变」。",
+    explain: "不变资本(c)=生产资料，只转移价值不增殖；可变资本(v)=劳动力，创造剩余价值并发生增殖。"
+  },
+  {
+    id: "q3_3", stage: 3, tier: "elite", enemyName: "剥削算盘怪", sprite: "goblin", hp: 60,
+    type: "cloze",
+    prompt: "补全「划分不变资本与可变资本的意义」：",
+    template: "① 进一步揭示了{{0}}的源泉和剥削实质（剩余价值由{{1}}产生，不是全部资本）；② 为确定{{2}}提供了科学依据。",
+    blanks: ["剩余价值", "可变资本", "剥削程度"],
+    bank: ["剩余价值", "可变资本", "剥削程度", "不变资本", "商品价格", "机器折旧"],
+    hint: "谁能长出新价值？谁决定榨了多少油水？",
+    explain: "划分 c/v 意义：①揭示剩余价值的源泉和剥削实质（由可变资本产生）；②为确定剥削程度（m'=m/v）提供科学依据。"
+  },
+  {
+    id: "q3_4", stage: 3, tier: "elite", enemyName: "计算小队长①", sprite: "golem", hp: 65,
+    type: "calc",
+    unit: "%",
+    answer: 100,
+    prompt: "【必考计算 ①】某工厂不变资本 c = 80 万元，可变资本 v = 20 万元，剩余价值 m = 20 万元。求剩余价值率 m'（填写百分数前的数字，如 100）：",
+    hint: "公式：m' = m / v！记住 c = 80 万是干扰项，别放进分母！",
+    explain: "m' = m / v = 20 / 20 = 100%。如果错除 c+v (100) 会得到 20%，那是利润率！"
+  },
+  {
+    id: "q3_5", stage: 3, tier: "elite", enemyName: "计算小队长②", sprite: "golem", hp: 65,
+    type: "calc",
+    unit: "%",
+    answer: 150,
+    prompt: "【必考计算 ②】某企业预付 c = 400 万元，v = 100 万元，工人创造的剩余价值 m = 150 万元。求剩余价值率 m'（%）：",
+    hint: "依然只用 m ÷ v，别管 c = 400！",
+    explain: "m' = 150 / 100 = 1.5 = 150%。"
+  },
+  {
+    id: "q3_6", stage: 3, tier: "boss", enemyName: "蒸汽资本巨像 · 阶段一", sprite: "mech", hp: 85,
+    type: "calc",
+    unit: "%",
+    answer: 100,
+    prompt: "【Boss 时间型计算】某工人每天工作 8 小时，必要劳动时间 4 小时，剩余劳动时间 4 小时。求剩余价值率 m'（%）：",
+    hint: "公式：m' = 剩余劳动时间 / 必要劳动时间。",
+    explain: "m' = 4 / 4 = 100%。"
+  },
+  {
+    id: "q3_7", stage: 3, tier: "boss", enemyName: "蒸汽资本巨像 · 终极形态", sprite: "mech", hp: 95,
+    type: "calc",
+    unit: "万元",
+    answer: 60,
+    prompt: "【Boss 反求计算】已知某工厂可变资本 v = 50 万元，剩余价值率 m' = 120%。求资本家获得的剩余价值 m 是多少（万元）？",
+    hint: "反求公式：m = m' × v（120% 即 1.2）。",
+    explain: "m = m' × v = 1.2 × 50 = 60 万元！"
+  },
+
+  // ---------- STAGE 4: 真理塔基 ----------
+  {
+    id: "q4_1", stage: 4, tier: "minion", enemyName: "导论史莱姆", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "马克思主义创立的三个直接理论来源是？",
+    options: [
+      "德国古典哲学、英国古典政治经济学、英法空想社会主义",
+      "古希腊哲学、罗马法学、文艺复兴思想",
+      "法国启蒙思想、美国实用主义、德国历史学派",
+      "儒家思想、道家思想、法家思想"
+    ],
+    answer: 0,
+    hint: "德古哲、英古政经、英法空社！",
+    explain: "三个直接理论来源：德国古典哲学、英国古典政治经济学、英法空想社会主义。"
+  },
+  {
+    id: "q4_2", stage: 4, tier: "minion", enemyName: "特征小妖", sprite: "goblin", hp: 40,
+    type: "mcq",
+    prompt: "马克思主义的四个鲜明特征是？",
+    options: [
+      "科学性、人民性、实践性、发展性",
+      "神秘性、永恒性、封闭性、空想性",
+      "主观性、偶然性、独立性、阶段性",
+      "机械性、直观性、形而上学性、折中性"
+    ],
+    answer: 0,
+    hint: "4 字口诀：科、人、实、发！",
+    explain: "鲜明特征：科学性、人民性、实践性、发展性。"
+  },
+  {
+    id: "q4_3", stage: 4, tier: "minion", enemyName: "时空蝙蝠", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "物质的根本属性是什么？在意识产生和发展中起决定性作用的是什么？",
+    options: [
+      "运动；社会实践特别是劳动",
+      "静止；语言文字",
+      "质量；大脑重量",
+      "颜色；自然环境"
+    ],
+    answer: 0,
+    hint: "物质一直在动；猴子变成人靠劳动。",
+    explain: "物质的根本属性是运动；时间和空间是运动着的物质的基本存在形式；社会实践特别是劳动在意识产生发展中起决定性作用。"
+  },
+  {
+    id: "q4_4", stage: 4, tier: "minion", enemyName: "AI 巡逻兵", sprite: "golem", hp: 45,
+    type: "mcq",
+    prompt: "关于人工智能（AI）与人类意识的区别，下列说法正确的是？",
+    options: [
+      "人工智能已经完全具备人类的情感、信念和意志",
+      "人类意识是知情意的统一体，AI 是人的意识能动性的特殊表现",
+      "人工智能是完全独立于人类的新物种意识",
+      "AI 与人类没有任何本质区别"
+    ],
+    answer: 1,
+    hint: "AI 再强也没有人类的「知、情、意」统一。",
+    explain: "人工智能是人的意识能动性的特殊表现，是人的本质力量的对象化、现实化；人类意识是知情意的统一体。"
+  },
+  {
+    id: "q4_5", stage: 4, tier: "elite", enemyName: "哲学守门人", sprite: "goblin", hp: 60,
+    type: "cloze",
+    prompt: "补全「哲学基本问题两方面」与「当代价值三点」：",
+    template: "哲学基本问题：① 物质和意识{{0}}的问题；② 是否有同一性（区分可知论和{{1}}）。当代价值：认识工具、{{2}}、科学真理。",
+    blanks: ["谁为本原", "不可知论", "行动指南"],
+    bank: ["谁为本原", "不可知论", "行动指南", "绝对真理", "社会制度", "唯心主义"],
+    hint: "本原→谁先；同一性→能不能认识；当代价值=工具→指南→真理。",
+    explain: "哲学基本问题两方面：谁为本原、是否具有同一性（可知论/不可知论）。当代价值：认识工具、行动指南、科学真理。"
+  },
+  {
+    id: "q4_6", stage: 4, tier: "elite", enemyName: "思维骑士", sprite: "golem", hp: 65,
+    type: "cloze",
+    prompt: "补全「唯物辩证法核心」与「联系的三个特点」：",
+    template: "{{0}}规律是唯物辩证法的实质和核心；联系的三个特点是{{1}}、普遍性、{{2}}。",
+    blanks: ["对立统一", "客观性", "多样性"],
+    bank: ["对立统一", "客观性", "多样性", "主观性", "绝对性", "唯一性"],
+    hint: "核心是「对立统一」；联系3特点：客、普、多！",
+    explain: "对立统一规律是唯物辩证法的实质和核心；联系三个特点：客观性、普遍性、多样性。"
+  },
+  {
+    id: "q4_7", stage: 4, tier: "boss", enemyName: "不可知论幽灵", sprite: "ghost", hp: 90,
+    type: "boss",
+    prompt: "【Boss 大题拼装】选出「不断增强思维能力的六种能力」（口诀：辩历系战底创，以下已配对，请选出全部 3 个正确项）：",
+    choices: [
+      "辩证思维能力与历史思维能力",
+      "系统思维能力与战略思维能力",
+      "底线思维能力与创新思维能力",
+      "空想思维能力与宿命思维能力",
+      "唯心思维能力与教条思维能力"
+    ],
+    correctIdx: [0, 1, 2],
+    hint: "背牢 6 字口诀：「辩、历、系、战、底、创」！",
+    explain: "六种思维能力：辩证思维能力、历史思维能力、系统思维能力、战略思维能力、底线思维能力、创新思维能力。"
+  },
+
+  // ---------- STAGE 5: 实践圣殿 ----------
+  {
+    id: "q5_1", stage: 5, tier: "minion", enemyName: "实践史莱姆", sprite: "slime", hp: 40,
+    type: "mcq",
+    prompt: "实践之所以能成为检验真理的唯一标准，从实践的特点看，是因为实践具有？",
+    options: ["直接现实性", "纯粹主观性", "随机偶然性", "神秘不可知性"],
+    answer: 0,
+    hint: "只有实践能把脑子里的想法变成摸得着的现实！",
+    explain: "从真理本性看：真理在于主客观相符合；从实践特点看：实践具有直接现实性。"
+  },
+  {
+    id: "q5_2", stage: 5, tier: "minion", enemyName: "阶级骑士", sprite: "goblin", hp: 40,
+    type: "mcq",
+    prompt: "人类社会发展的根本动力和阶级社会发展的直接动力分别是？",
+    options: [
+      "社会基本矛盾；阶级斗争",
+      "阶级斗争；社会基本矛盾",
+      "个人意志；社会文化",
+      "地理环境；人口数量"
+    ],
+    answer: 0,
+    hint: "基本矛盾管整个社会（根本动力）；阶级斗争管阶级社会（直接动力）。",
+    explain: "社会基本矛盾（生产力与生产关系、经济基础与上层建筑）是根本动力，生产力是最终决定力量；阶级斗争是阶级社会发展的直接动力。"
+  },
+  {
+    id: "q5_3", stage: 5, tier: "minion", enemyName: "加班监工", sprite: "goblin", hp: 45,
+    type: "mcq",
+    prompt: "在工作日长度不变的条件下，通过缩短必要劳动时间而相对延长剩余劳动时间生产的剩余价值是？",
+    options: ["绝对剩余价值", "相对剩余价值", "超额利润", "不变资本"],
+    answer: 1,
+    hint: "工作日没拉长，只是缩必要劳动时间 = 相对！",
+    explain: "绝对剩余价值：必要劳动时间不变，延长工作日或提高劳动强度；相对剩余价值：工作日长度不变，缩短必要劳动时间。"
+  },
+  {
+    id: "q5_4", stage: 5, tier: "elite", enemyName: "真理祭司", sprite: "ghost", hp: 60,
+    type: "cloze",
+    prompt: "补全「实践对认识的决定作用」四个方面：",
+    template: "① 实践是认识的{{0}}；② 是认识发展的{{1}}；③ 是认识的{{2}}；④ 是检验认识真理性的唯一标准。",
+    blanks: ["来源", "动力", "目的"],
+    bank: ["来源", "动力", "目的", "结果", "装饰", "替代品"],
+    hint: "顺逻辑：从它来 → 推它动 → 为它用 → 由它验！",
+    explain: "实践决定认识四方面：来源、动力、目的、检验认识真理性的唯一标准。"
+  },
+  {
+    id: "q5_5", stage: 5, tier: "elite", enemyName: "价值天平怪", sprite: "golem", hp: 65,
+    type: "cloze",
+    prompt: "补全「价值规律」内容与「资本主义基本矛盾」：",
+    template: "商品价值量由{{0}}决定，按照{{1}}原则交换。资本主义基本矛盾是生产社会化和{{2}}之间的矛盾。",
+    blanks: ["社会必要劳动时间", "等价交换", "生产资料资本主义私人占有"],
+    bank: ["社会必要劳动时间", "等价交换", "生产资料资本主义私人占有", "个别劳动时间", "按需分配", "公有制主体"],
+    hint: "社会平均时间 + 等价；集体化干活 vs 老板私人占。",
+    explain: "价值规律内容：社会必要劳动时间决定价值量，等价交换。资本主义基本矛盾：生产社会化和生产资料资本主义私人占有之间的矛盾。"
+  },
+  {
+    id: "q5_6", stage: 5, tier: "boss", enemyName: "教条魔导师 · 阶段一", sprite: "mage", hp: 85,
+    type: "boss",
+    prompt: "【Boss 大题拼装】选出「社会意识相对独立性」的全部 3 个表现（选 3 项）：",
+    choices: [
+      "与社会存在发展具有不完全同步性和不平衡性",
+      "内部各种形式之间相互影响且各有历史继承性",
+      "对社会存在具有能动的反作用（突出表现）",
+      "完全决定社会存在且脱离物质基础",
+      "在任何时代都一成不变"
+    ],
+    correctIdx: [0, 1, 2],
+    hint: "不同步 + 历史继承 + 能动反作用（突出表现）！",
+    explain: "社会意识相对独立性三表现：①不完全同步性和不平衡性；②相互影响且各有历史继承性；③能动的反作用（突出表现）。"
+  },
+  {
+    id: "q5_7", stage: 5, tier: "boss", enemyName: "教条魔导师 · 终极形态", sprite: "mage", hp: 95,
+    type: "boss",
+    prompt: "【Boss 大题拼装】选出「价值规律的三个积极作用」（选 3 项）：",
+    choices: [
+      "自发调节生产资料和劳动力在各生产部门之间的分配比例",
+      "自发刺激社会生产力的发展",
+      "自发调节社会收入的分配",
+      "导致社会资源浪费",
+      "导致收入两极分化"
+    ],
+    correctIdx: [0, 1, 2],
+    hint: "资源浪费、阻碍进步、两极分化是【消极后果】，别选！",
+    explain: "积极作用：调节比例、刺激生产力、调节收入；消极后果：资源浪费、阻碍技术进步、收入两极分化。"
+  }
+];
+
+// ===================== ACHIEVEMENTS =====================
+const ACHIEVEMENTS = [
+  { id: "first_win", icon: "🗡️", name: "初出茅庐", desc: "通关任意 1 个大关" },
+  { id: "combo5", icon: "🔥", name: "五连击剑圣", desc: "达成 5 连击 Combo" },
+  { id: "calc_master", icon: "🧮", name: "计算题克星", desc: "通关第 3 关资本工厂" },
+  { id: "flawless", icon: "💎", name: "无伤通关", desc: "满血击败任意关卡" },
+  { id: "revenge", icon: "⚡", name: "错题复仇者", desc: "在复仇战中答对并清空错题" },
+  { id: "core_all", icon: "👑", name: "核心全制霸", desc: "通关前 3 关（5页核心全部）" },
+  { id: "all_clear", icon: "🎓", name: "冲刺85+学霸", desc: "通关全部 5 个常规大关" },
+  { id: "demon_slayer", icon: "🏆", name: "屠魔勇者", desc: "击败第 6 关期末卷面大魔王" }
+];
+
+// ===================== SAVE STATE =====================
+const SAVE_KEY = "mayuan_rpg_save_v1";
+const defaultSave = () => ({
+  lv: 1, xp: 0, hp: 100, maxHp: 100, gold: 40,
+  bestStreak: 0,
+  items: { hint: 2, potion: 2, shield: 1 },
+  stars: {},      // stageId -> 1..3
+  wrongIds: [],   // question IDs
+  ach: [],        // unlocked achievement IDs
+  sound: true
+});
+let save = Object.assign(defaultSave(), JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"));
+save.items = Object.assign({ hint: 2, potion: 2, shield: 1 }, save.items || {});
+save.stars = save.stars || {};
+save.wrongIds = save.wrongIds || [];
+save.ach = save.ach || [];
+
+function persist() { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
+function xpNeeded(lv) { return 80 + (lv - 1) * 40; }
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function unlockAch(id) {
+  if (save.ach.includes(id)) return;
+  save.ach.push(id);
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (a) toast(`🏆 解锁徽章：${a.icon} ${a.name}！`);
+  persist();
+}
+
+function addXp(amount) {
+  save.xp += amount;
+  let leveled = false;
+  while (save.xp >= xpNeeded(save.lv)) {
+    save.xp -= xpNeeded(save.lv);
+    save.lv++;
+    save.maxHp += 15;
+    save.hp = save.maxHp;
+    leveled = true;
+  }
+  if (leveled) {
+    SFX.win();
+    toast(`🎉 升级啦！Lv.${save.lv}（HP 上限提升至 ${save.maxHp} 并回满！）`);
+  }
+}
+
+// ===================== RENDER HUD & MAP =====================
+function updateHud() {
+  document.getElementById("hudHeroMini").innerHTML = SPRITES.hero;
+  document.getElementById("hudLv").textContent = save.lv;
+  document.getElementById("hudHp").textContent = save.hp;
+  document.getElementById("hudMaxHp").textContent = save.maxHp;
+  document.getElementById("hudGold").textContent = save.gold;
+  document.getElementById("hudStreak").textContent = battle ? battle.streak : save.bestStreak;
+  document.getElementById("wrongCount").textContent = save.wrongIds.length;
+  document.getElementById("invHint").textContent = save.items.hint;
+  document.getElementById("invPotion").textContent = save.items.potion;
+  document.getElementById("invShield").textContent = save.items.shield;
+  document.getElementById("xpLabel").textContent = `${save.xp} / ${xpNeeded(save.lv)}`;
+  document.getElementById("xpFill").style.width = `${Math.min(100, Math.round(save.xp / xpNeeded(save.lv) * 100))}%`;
+  const starsSum = Object.values(save.stars).reduce((a,b)=>a+b, 0);
+  document.getElementById("totalStars").textContent = `${starsSum}/18`;
+  document.getElementById("btnSound").textContent = save.sound ? "🔊 音效" : "🔇 静音";
+}
+
+function renderMap() {
+  const grid = document.getElementById("stageGrid");
+  grid.innerHTML = STAGES.map(s => {
+    const st = save.stars[s.id] || 0;
+    const starStr = "⭐".repeat(st) + "☆".repeat(3 - st);
+    const tagCls = s.tag === "core" ? "tag-core" : (s.tag === "boss" ? "tag-boss" : "tag-supp");
+    return `
+      <div class="px-box stage-card ${st > 0 ? "cleared" : ""}" onclick="openBriefing(${s.id})">
+        <div class="stage-top">
+          <div class="stage-sprite">${SPRITES[s.sprite]}</div>
+          <div class="stage-meta">
+            <div class="stage-day">${s.day} · 关底 Boss：${s.bossName}</div>
+            <div class="stage-name">${s.name}</div>
+            <div class="stage-stars" style="color:${st>0 ? 'var(--gold)' : '#4e4970'};">${starStr}</div>
+          </div>
+        </div>
+        <div class="stage-desc">${s.desc}</div>
+        <div class="stage-foot">
+          <span class="tag ${tagCls}">${s.tagLabel}</span>
+          <span style="color:var(--gold); font-weight:800;">${st > 0 ? "再次挑战 →" : "进入关卡 →"}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+// ===================== BRIEFING =====================
+let pendingStageId = null;
+window.openBriefing = function(stageId) {
+  SFX.click();
+  pendingStageId = stageId;
+  const s = STAGES.find(x => x.id === stageId);
+  document.getElementById("briefTitle").textContent = `📜 ${s.day} · ${s.name}（战前白话秘籍）`;
+  document.getElementById("briefBody").innerHTML = `
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">零基础先扫一眼这几条，打起怪来直接暴击秒杀！</p>
+    ${s.brief.map(b => `
+      <div class="brief-card">
+        <div><strong>【${b.t}】</strong> ${b.k}</div>
+        <div class="brief-plain">💡 白话：${b.p}</div>
+      </div>
+    `).join("")}
+  `;
+  openModal("briefModal");
+};
+
+document.getElementById("btnStartBattle").addEventListener("click", () => {
+  closeModal("briefModal");
+  startStage(pendingStageId, false);
+});
+
+// ===================== BATTLE ENGINE =====================
+let battle = null;
+
+function buildFinalBossQueue() {
+  const pool = [];
+  // Prioritize wrong book items
+  save.wrongIds.forEach(wid => {
+    const q = QUESTIONS.find(x => x.id === wid);
+    if (q) pool.push(q);
+  });
+  // Fill with core bosses + calc + varied core questions up to 8
+  const priorityIds = ["q1_6", "q1_7", "q2_6", "q3_4", "q3_7", "q4_7", "q5_6", "q5_7", "q1_1", "q2_4", "q3_3"];
+  for (const pid of priorityIds) {
+    if (pool.length >= 8) break;
+    if (!pool.some(x => x.id === pid)) {
+      const q = QUESTIONS.find(x => x.id === pid);
+      if (q) pool.push(q);
+    }
+  }
+  return pool.slice(0, 8);
+}
+
+function startStage(stageId, isRevenge = false) {
+  let queue = [];
+  let title = "";
+  if (isRevenge) {
+    queue = save.wrongIds.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+    title = "💀 错题复仇战（双倍金币）";
+  } else if (stageId === 6) {
+    queue = buildFinalBossQueue();
+    title = "Day 6 · 期末魔王城";
+  } else {
+    queue = QUESTIONS.filter(q => q.stage === stageId);
+    const s = STAGES.find(x => x.id === stageId);
+    title = `${s.day} · ${s.name}`;
+  }
+  if (!queue.length) { toast("暂时没有可挑战的题目哦！"); return; }
+
+  // Restore full HP at start of new stage for fun fairness
+  save.hp = save.maxHp;
+  persist();
+
+  battle = {
+    stageId,
+    isRevenge,
+    title,
+    queue,
+    idx: 0,
+    enemyHp: 100,
+    enemyMaxHp: 100,
+    streak: 0,
+    wrongThisRun: 0,
+    correctThisRun: 0,
+    shieldActive: false,
+    answered: false,
+    hintUsed: false,
+    // Interactive state for current question
+    clozePicks: [],
+    bossPicks: []
+  };
+
+  document.getElementById("battleStageTitle").textContent = title;
+  document.getElementById("heroSpriteWrap").innerHTML = SPRITES.hero;
+  showScreen("screenBattle");
+  loadCurrentQuestion();
+}
+
+function spawnFloat(targetId, text, color) {
+  const arena = document.getElementById("battleArena");
+  const target = document.getElementById(targetId);
+  const aRect = arena.getBoundingClientRect();
+  const tRect = target.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "float-dmg";
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = (tRect.left - aRect.left + tRect.width * 0.25) + "px";
+  el.style.top = (tRect.top - aRect.top + 8) + "px";
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 980);
+}
+
+function updateBattleHud() {
+  const q = battle.queue[battle.idx];
+  document.getElementById("bHeroLv").textContent = save.lv;
+  document.getElementById("bHeroHpText").textContent = `HP ${save.hp} / ${save.maxHp}`;
+  document.getElementById("bHeroHpBar").style.width = `${Math.max(0, Math.round(save.hp / save.maxHp * 100))}%`;
+  document.getElementById("bEnemyName").textContent = q.enemyName;
+  document.getElementById("bEnemyTag").textContent = q.tier === "boss" ? "👑 BOSS" : (q.tier === "elite" ? "⚔️ 精英" : "小怪");
+  document.getElementById("bEnemyHpText").textContent = `HP ${Math.max(0, battle.enemyHp)} / ${battle.enemyMaxHp}`;
+  document.getElementById("bEnemyHpBar").style.width = `${Math.max(0, Math.round(battle.enemyHp / battle.enemyMaxHp * 100))}%`;
+  document.getElementById("battleProgressText").textContent = `第 ${battle.idx + 1} / ${battle.queue.length} 战`;
+  document.getElementById("comboBadge").textContent = `连击 x${battle.streak}`;
+  document.getElementById("bInvHint").textContent = save.items.hint;
+  document.getElementById("bInvPotion").textContent = save.items.potion;
+  document.getElementById("bInvShield").textContent = save.items.shield;
+  document.getElementById("useHintBtn").disabled = save.items.hint <= 0 || battle.answered || battle.hintUsed;
+  document.getElementById("usePotionBtn").disabled = save.items.potion <= 0 || save.hp >= save.maxHp;
+  document.getElementById("useShieldBtn").disabled = save.items.shield <= 0 || battle.shieldActive;
+  document.getElementById("shieldActiveTag").style.display = battle.shieldActive ? "inline-block" : "none";
+  updateHud();
+}
+
+function loadCurrentQuestion() {
+  const q = battle.queue[battle.idx];
+  battle.enemyMaxHp = q.hp || 50;
+  battle.enemyHp = battle.enemyMaxHp;
+  battle.answered = false;
+  battle.hintUsed = false;
+  battle.clozePicks = q.type === "cloze" ? new Array(q.blanks.length).fill(null) : [];
+  battle.bossPicks = [];
+
+  document.getElementById("enemySpriteWrap").innerHTML = SPRITES[q.sprite] || SPRITES.slime;
+  updateBattleHud();
+  renderQuestionPanel();
+}
+
+function renderQuestionPanel(hintText = null) {
+  const q = battle.queue[battle.idx];
+  const panel = document.getElementById("qPanel");
+  const tierLabel = q.tier === "boss" ? "👑 关底 Boss 决战" : (q.tier === "elite" ? "⚔️ 精英怪挑战" : "🟢 小怪热身");
+  const typeMap = { mcq: "选择题", cloze: "点选填空", boss: "大题骨架拼装", calc: "计算题" };
+
+  let bodyHtml = "";
+  if (q.type === "mcq") {
+    bodyHtml = `
+      <div class="options-grid" id="mcqGrid">
+        ${q.options.map((opt, i) => `<button class="opt-btn" onclick="submitMcq(${i}, this)">${String.fromCharCode(65+i)}. ${opt}</button>`).join("")}
+      </div>
+    `;
+  } else if (q.type === "cloze") {
+    let sentence = q.template;
+    q.blanks.forEach((_, i) => {
+      const val = battle.clozePicks[i];
+      sentence = sentence.replace(`{{${i}}}`, `<span class="blank-slot ${val !== null ? "filled" : ""}" id="slot-${i}" onclick="removeCloze(${i})">${val !== null ? q.bank[val] : `空${i+1}`}</span>`);
+    });
+    bodyHtml = `
+      <div class="cloze-sentence">${sentence}</div>
+      <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">👇 点击词块按顺序填入（点空位可撤回）：</div>
+      <div class="word-bank" id="clozeBank">
+        ${q.bank.map((w, i) => {
+          const used = battle.clozePicks.includes(i);
+          const hinted = battle.hintUsed && q.blanks.includes(w);
+          return `<button class="word-chip ${hinted ? "hinted" : ""}" ${used ? "disabled" : ""} onclick="pickCloze(${i})">${w}</button>`;
+        }).join("")}
+      </div>
+      <button class="px-btn primary" id="submitClozeBtn" onclick="submitCloze()">⚔️ 发动攻击（提交）</button>
+    `;
+  } else if (q.type === "boss") {
+    bodyHtml = `
+      <div style="font-size:0.8rem; color:var(--gold); margin-bottom:8px;">已选 ${battle.bossPicks.length} / ${q.correctIdx.length} 项（点击切换选中）：</div>
+      <div class="word-bank" id="bossBank" style="flex-direction:column;">
+        ${q.choices.map((c, i) => {
+          const sel = battle.bossPicks.includes(i);
+          const hinted = battle.hintUsed && q.correctIdx.includes(i);
+          return `<button class="opt-btn ${sel ? "correct" : ""} ${hinted ? "hinted" : ""}" style="${hinted ? "border-color:var(--gold);" : ""}" onclick="toggleBossPick(${i})">${sel ? "✅ " : "⬜ "}${c}</button>`;
+        }).join("")}
+      </div>
+      <button class="px-btn gold" onclick="submitBoss()">⚡ 释放终极斩击（提交）</button>
+    `;
+  } else if (q.type === "calc") {
+    bodyHtml = `
+      <div class="calc-row">
+        <input class="calc-input" id="calcInput" type="number" placeholder="输入数字" onkeydown="if(event.key==='Enter') submitCalc();" />
+        <span style="font-weight:800; color:var(--gold);">${q.unit}</span>
+        <button class="px-btn primary" onclick="submitCalc()">⚔️ 提交伤害计算</button>
+      </div>
+    `;
+  }
+
+  panel.innerHTML = `
+    <div class="q-type-row">
+      <span class="tag ${q.tier==='boss'?'tag-boss':(q.tier==='elite'?'tag-core':'tag-supp')}">${tierLabel}</span>
+      <span class="tag" style="background:#353052; border-color:#595284;">${typeMap[q.type]}</span>
+    </div>
+    <div class="q-prompt">${q.prompt}</div>
+    ${hintText ? `<div class="hint-box">💡 卷轴提示：${hintText}</div>` : ""}
+    ${bodyHtml}
+    <div id="fbArea"></div>
+  `;
+}
+
+// ---------- Resolution logic ----------
+function resolveAnswer(isCorrect, explainHtml) {
+  const q = battle.queue[battle.idx];
+  battle.answered = true;
+  const heroWrap = document.getElementById("heroSpriteWrap");
+  const enemyWrap = document.getElementById("enemySpriteWrap");
+  const arena = document.getElementById("battleArena");
+
+  if (isCorrect) {
+    battle.streak++;
+    battle.correctThisRun++;
+    if (battle.streak > save.bestStreak) save.bestStreak = battle.streak;
+    if (battle.streak >= 5) unlockAch("combo5");
+
+    const isCrit = battle.streak >= 3 || q.type === "calc";
+    battle.enemyHp = 0;
+
+    // Rewards
+    const baseGold = (q.tier === "boss" ? 20 : q.tier === "elite" ? 12 : 8) * (battle.isRevenge ? 2 : 1);
+    const bonusGold = Math.min(15, battle.streak * 2);
+    const xpGain = q.tier === "boss" ? 35 : q.tier === "elite" ? 22 : 15;
+    save.gold += baseGold + bonusGold;
+    addXp(xpGain);
+
+    // If question was in wrongIds, remove it
+    if (save.wrongIds.includes(q.id)) {
+      save.wrongIds = save.wrongIds.filter(x => x !== q.id);
+      if (battle.isRevenge) unlockAch("revenge");
+    }
+
+    // Animations & SFX
+    heroWrap.classList.remove("hero-attack"); void heroWrap.offsetWidth; heroWrap.classList.add("hero-attack");
+    setTimeout(() => {
+      enemyWrap.classList.remove("hit"); void enemyWrap.offsetWidth; enemyWrap.classList.add("hit");
+      arena.classList.remove("shake"); void arena.offsetWidth; arena.classList.add("shake");
+      spawnFloat("enemySpriteWrap", isCrit ? `暴击! -${battle.enemyMaxHp}` : `-${battle.enemyMaxHp}`, isCrit ? "#ff9f43" : "#facc15");
+    }, 110);
+    isCrit ? SFX.crit() : SFX.hit();
+    SFX.coin();
+
+    document.getElementById("fbArea").innerHTML = `
+      <div class="feedback ok">
+        <div><strong>✅ 击败 ${q.enemyName}！</strong> +${xpGain} XP &nbsp;|&nbsp; +${baseGold + bonusGold} 🪙 ${battle.streak>=2 ? `（连击 x${battle.streak} 加成！）` : ""}</div>
+        <div class="fb-plain">${explainHtml}</div>
+      </div>
+      <div style="margin-top:10px; text-align:right;">
+        <button class="px-btn green" onclick="nextQuestion()">${battle.idx + 1 >= battle.queue.length ? "🏆 领取通关奖励" : "下一战 →"}</button>
+      </div>
+    `;
+  } else {
+    battle.wrongThisRun++;
+    // Add to wrong book
+    if (!save.wrongIds.includes(q.id)) save.wrongIds.push(q.id);
+
+    enemyWrap.classList.remove("enemy-attack"); void enemyWrap.offsetWidth; enemyWrap.classList.add("enemy-attack");
+
+    let dmgText = "";
+    if (battle.shieldActive) {
+      battle.shieldActive = false;
+      SFX.shield();
+      spawnFloat("heroSpriteWrap", "护盾格挡!", "#70d6ff");
+      dmgText = "🛡️ 免错护盾替你挡下伤害，连击保留！";
+    } else {
+      battle.streak = 0;
+      const dmg = q.tier === "boss" ? 28 : 18;
+      save.hp = Math.max(0, save.hp - dmg);
+      SFX.hurt();
+      setTimeout(() => {
+        heroWrap.classList.remove("hit"); void heroWrap.offsetWidth; heroWrap.classList.add("hit");
+        arena.classList.remove("shake"); void arena.offsetWidth; arena.classList.add("shake");
+        spawnFloat("heroSpriteWrap", `-${dmg}`, "#ff5470");
+      }, 110);
+      dmgText = `受到 ${dmg} 点伤害，已记入「错题复仇本」。`;
+    }
+
+    const died = save.hp <= 0;
+    document.getElementById("fbArea").innerHTML = `
+      <div class="feedback err">
+        <div><strong>❌ 被 ${q.enemyName} 反击！</strong> ${dmgText}</div>
+        <div class="fb-plain">📌 正确答案解析：${explainHtml}</div>
+      </div>
+      <div style="margin-top:10px; text-align:right;">
+        <button class="px-btn ${died ? "red" : "primary"}" onclick="${died ? "finishBattle(false)" : "nextQuestion()"}">${died ? "查看战况" : (battle.idx + 1 >= battle.queue.length ? "查看结算" : "顶住，下一战 →")}</button>
+      </div>
+    `;
+  }
+
+  persist();
+  updateBattleHud();
+}
+
+window.submitMcq = function(idx, btn) {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  const btns = document.querySelectorAll("#mcqGrid .opt-btn");
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add("correct");
+  });
+  if (idx !== q.answer) btn.classList.add("wrong");
+  resolveAnswer(idx === q.answer, q.explain);
+};
+
+window.pickCloze = function(bankIdx) {
+  if (battle.answered) return;
+  SFX.click();
+  const emptyPos = battle.clozePicks.indexOf(null);
+  if (emptyPos === -1) return;
+  battle.clozePicks[emptyPos] = bankIdx;
+  renderQuestionPanel(battle.hintUsed ? battle.queue[battle.idx].hint : null);
+};
+
+window.removeCloze = function(slotIdx) {
+  if (battle.answered) return;
+  SFX.click();
+  battle.clozePicks[slotIdx] = null;
+  renderQuestionPanel(battle.hintUsed ? battle.queue[battle.idx].hint : null);
+};
+
+window.submitCloze = function() {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  if (battle.clozePicks.includes(null)) { toast("还有空位没填完哦！"); return; }
+  let allOk = true;
+  q.blanks.forEach((ans, i) => {
+    const slot = document.getElementById("slot-" + i);
+    const chosen = q.bank[battle.clozePicks[i]];
+    if (chosen === ans) slot.classList.add("ok");
+    else { slot.classList.add("err"); allOk = false; }
+  });
+  const btn = document.getElementById("submitClozeBtn");
+  if (btn) btn.disabled = true;
+  resolveAnswer(allOk, `标准答案：${q.blanks.join(" / ")}。${q.explain}`);
+};
+
+window.toggleBossPick = function(idx) {
+  if (battle.answered) return;
+  SFX.click();
+  if (battle.bossPicks.includes(idx)) battle.bossPicks = battle.bossPicks.filter(x => x !== idx);
+  else battle.bossPicks.push(idx);
+  renderQuestionPanel(battle.hintUsed ? battle.queue[battle.idx].hint : null);
+};
+
+window.submitBoss = function() {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  if (battle.bossPicks.length === 0) { toast("至少先选出你要打出的采分点！"); return; }
+  const a = [...battle.bossPicks].sort().join(",");
+  const b = [...q.correctIdx].sort().join(",");
+  const ok = a === b;
+  const correctTexts = q.correctIdx.map(i => `「${q.choices[i]}」`).join("、");
+  resolveAnswer(ok, `正确采分点：${correctTexts}。${q.explain}`);
+};
+
+window.submitCalc = function() {
+  if (battle.answered) return;
+  const q = battle.queue[battle.idx];
+  const val = parseFloat(document.getElementById("calcInput").value);
+  if (isNaN(val)) { toast("请输入一个数字！"); return; }
+  const ok = Math.abs(val - q.answer) < 0.01;
+  resolveAnswer(ok, `正确答案：${q.answer}${q.unit}。${q.explain}`);
+};
+
+window.nextQuestion = function() {
+  battle.idx++;
+  if (battle.idx >= battle.queue.length) finishBattle(true);
+  else loadCurrentQuestion();
+};
+
+window.finishBattle = function(won) {
+  if (won) {
+    SFX.win();
+    const clearGold = battle.isRevenge ? 40 : 35;
+    const clearXp = battle.isRevenge ? 35 : 50;
+    save.gold += clearGold;
+    addXp(clearXp);
+
+    let starsEarned = 0;
+    if (!battle.isRevenge) {
+      starsEarned = battle.wrongThisRun === 0 ? 3 : (battle.wrongThisRun <= 1 ? 2 : 1);
+      save.stars[battle.stageId] = Math.max(save.stars[battle.stageId] || 0, starsEarned);
+      unlockAch("first_win");
+      if (save.hp === save.maxHp) unlockAch("flawless");
+      if (battle.stageId === 3) unlockAch("calc_master");
+      if (battle.stageId === 6) unlockAch("demon_slayer");
+      if ([1,2,3].every(id => save.stars[id] > 0)) unlockAch("core_all");
+      if ([1,2,3,4,5].every(id => save.stars[id] > 0)) unlockAch("all_clear");
+    }
+    persist();
+    document.getElementById("resultBody").innerHTML = `
+      <div class="result-title" style="color:var(--gold);">🎉 通关胜利！</div>
+      ${!battle.isRevenge ? `<div style="font-size:1.8rem; margin:6px 0;">${"⭐".repeat(starsEarned)}${"☆".repeat(3-starsEarned)}</div>` : ""}
+      <div style="font-size:0.95rem; margin-bottom:12px;">
+        答对 <strong>${battle.correctThisRun}</strong> / ${battle.queue.length} 题 &nbsp;|&nbsp;
+        通关赏金 <strong>+${clearGold} 🪙</strong> &nbsp;|&nbsp;
+        额外 <strong>+${clearXp} XP</strong>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="px-btn primary" onclick="closeModal('resultModal'); battle=null; renderMap(); updateHud(); showScreen('screenMap');">返回冒险地图</button>
+        ${!battle.isRevenge && battle.stageId < 6 ? `<button class="px-btn gold" onclick="closeModal('resultModal'); openBriefing(${battle.stageId+1});">挑战下一关 →</button>` : ""}
+      </div>
+    `;
+  } else {
+    SFX.lose();
+    save.hp = save.maxHp;
+    persist();
+    document.getElementById("resultBody").innerHTML = `
+      <div class="result-title" style="color:#ff5470;">💀 勇者力竭撤退</div>
+      <div style="font-size:0.92rem; color:var(--muted); margin:10px 0 14px;">别慌！答错的题已自动收进「错题复仇本」，回满血再去报仇～</div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="px-btn" onclick="closeModal('resultModal'); battle=null; renderMap(); updateHud(); showScreen('screenMap');">返回地图</button>
+        <button class="px-btn red" onclick="closeModal('resultModal'); startStage(${battle.stageId}, ${battle.isRevenge});">原地重战！</button>
+      </div>
+    `;
+  }
+  openModal("resultModal");
+};
+
+// ===================== ITEMS IN BATTLE =====================
+document.getElementById("useHintBtn").addEventListener("click", () => {
+  if (!battle || save.items.hint <= 0 || battle.answered || battle.hintUsed) return;
+  save.items.hint--;
+  battle.hintUsed = true;
+  SFX.shield();
+  const q = battle.queue[battle.idx];
+  persist();
+  if (q.type === "mcq") {
+    renderQuestionPanel(q.hint);
+    // Dim 2 wrong options
+    const btns = Array.from(document.querySelectorAll("#mcqGrid .opt-btn"));
+    let dimmed = 0;
+    btns.forEach((b, i) => {
+      if (i !== q.answer && dimmed < 2) { b.classList.add("dim"); dimmed++; }
+    });
+  } else {
+    renderQuestionPanel(q.hint);
+  }
+  updateBattleHud();
+});
+
+document.getElementById("usePotionBtn").addEventListener("click", () => {
+  if (!battle || save.items.potion <= 0 || save.hp >= save.maxHp) return;
+  save.items.potion--;
+  const heal = Math.min(40, save.maxHp - save.hp);
+  save.hp += heal;
+  SFX.heal();
+  spawnFloat("heroSpriteWrap", `+${heal} HP`, "#4ade80");
+  persist();
+  updateBattleHud();
+});
+
+document.getElementById("useShieldBtn").addEventListener("click", () => {
+  if (!battle || save.items.shield <= 0 || battle.shieldActive) return;
+  save.items.shield--;
+  battle.shieldActive = true;
+  SFX.shield();
+  toast("🛡️ 免错护盾已激活！下一次答错不扣血不断连击");
+  persist();
+  updateBattleHud();
+});
+
+document.getElementById("btnBackMap").addEventListener("click", () => {
+  battle = null;
+  renderMap();
+  updateHud();
+  showScreen("screenMap");
+});
+
+// ===================== SHOP / WRONG / ACHIEVEMENTS =====================
+function refreshShopUi() {
+  document.getElementById("shopGold").textContent = save.gold;
+  document.getElementById("sInvHint").textContent = save.items.hint;
+  document.getElementById("sInvPotion").textContent = save.items.potion;
+  document.getElementById("sInvShield").textContent = save.items.shield;
+}
+window.buyItem = function(key, price) {
+  if (save.gold < price) { toast("金币不够啦，去打两只小怪赚金币吧！"); return; }
+  save.gold -= price;
+  save.items[key]++;
+  SFX.coin();
+  persist();
+  refreshShopUi();
+  updateHud();
+  if (battle) updateBattleHud();
+  toast("购买成功！");
+};
+document.getElementById("btnOpenShop").addEventListener("click", () => { refreshShopUi(); openModal("shopModal"); });
+
+document.getElementById("btnOpenWrong").addEventListener("click", () => {
+  const body = document.getElementById("wrongBody");
+  if (!save.wrongIds.length) {
+    body.innerHTML = `<div style="text-align:center; padding:24px; color:var(--ok);">🎉 太强了！错题复仇本空空如也～</div>`;
+    document.getElementById("btnStartRevenge").style.display = "none";
+  } else {
+    document.getElementById("btnStartRevenge").style.display = "inline-flex";
+    body.innerHTML = save.wrongIds.map(id => {
+      const q = QUESTIONS.find(x => x.id === id);
+      if (!q) return "";
+      return `<div class="brief-card"><strong>【第${q.stage}关】</strong> ${q.prompt}<div class="brief-plain">提示：${q.hint}</div></div>`;
+    }).join("");
+  }
+  openModal("wrongModal");
+});
+document.getElementById("btnStartRevenge").addEventListener("click", () => {
+  closeModal("wrongModal");
+  startStage(0, true);
+});
+
+document.getElementById("btnOpenAch").addEventListener("click", () => {
+  document.getElementById("achGrid").innerHTML = ACHIEVEMENTS.map(a => {
+    const ok = save.ach.includes(a.id);
+    return `
+      <div class="ach-card ${ok ? "unlocked" : ""}">
+        <div class="ach-icon">${ok ? a.icon : "🔒"}</div>
+        <div style="font-weight:800; color:${ok ? "var(--gold)" : "var(--muted)"};">${a.name}</div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-top:3px;">${a.desc}</div>
+      </div>
+    `;
+  }).join("");
+  openModal("achModal");
+});
+
+document.getElementById("btnSound").addEventListener("click", () => {
+  save.sound = !save.sound;
+  persist();
+  updateHud();
+  if (save.sound) SFX.click();
+});
+
+document.getElementById("btnResetGame").addEventListener("click", () => {
+  if (confirm("确定要重置 RPG 存档（等级、金币、徽章、星级）吗？")) {
+    save = defaultSave();
+    persist();
+    updateHud();
+    renderMap();
+    toast("存档已重置！");
+  }
+});
+
+// Init
+updateHud();
+renderMap();
+</script>
+</body>
+</html>
